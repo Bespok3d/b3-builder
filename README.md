@@ -6,6 +6,8 @@
 ![built with](https://img.shields.io/badge/built%20with-Node.js-informational)
 ![stock firmware](https://img.shields.io/badge/stock%20firmware-no%20flashing-brightgreen)
 
+[Website](https://bespok3d.app/) · [Docs](https://bespok3d.app/docs/) · [Release announcements](https://bespok3d.app/docs/releases/)
+
 b3-builder turns plugin source directories into installable Bespok3d packages. You point it at a
 plugin (or a whole repo of plugins) and it produces a `.b3` archive ready to install on a printer,
 plus the catalog metadata a plugin index needs to list it.
