@@ -59,6 +59,12 @@ import { subListWithoutBuildFingerprints, withoutBuildFingerprints } from './har
 // 2026-11-19 reconciliation had left them behind, which is what kept CI red. The same change corrects
 // tailscale's ts-run hash: the 2026-11-19 reconciliation read it from a stale local bake, while a clean
 // bake copies tailscale/src/ts-run, which had gained the rejoin-at-boot fix.
+//
+// Reconciled again on 2026-12-01, under the maintainer's standing rule that a red gate in a touched repo
+// is fixed: the plugin repos went live and dropped -pre (tailscale 0.1.3-pre to 0.1.3, fluidd and
+// all-the-tags 0.2.0-pre to 0.2.0). Between the old rail pins and the go-live commits the only change
+// in the three plugin trees is the manifest `version` and the repo-root README, so only the version,
+// the download_url filename and the packages.json key moved here; every payload hash is unchanged.
 
 const NETWORKING_IDENTITY = {
   atomRepo: 'Bespok3d/networking',
