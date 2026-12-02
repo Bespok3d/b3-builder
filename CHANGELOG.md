@@ -6,6 +6,7 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ## Unreleased
 
+<<<<<<< Updated upstream
 ### A rebuild at the same version is offered as an update
 
 Every package now carries a `fingerprint` in its manifest, covered by the package signature on a
@@ -14,6 +15,17 @@ what is published, so a package rebuilt without a version bump still reaches pri
 version is part of the fingerprint: it moved to 0.1.0, so the first build with it repacks every
 package once, even with skip-unchanged on, and every package rebuilt with a newer builder is offered
 as an update.
+=======
+### A plugin's own Python deps can use manylinux_2_28 wheels
+
+Some packages publish their arm64 wheels for Python 3.11 only as `manylinux_2_28` (`python-gphoto2`
+is one), so a `--bake` of a plugin that needed one failed with no matching distribution. A
+`requirements.txt` bake now accepts `manylinux_2_28_aarch64` after `manylinux2014_aarch64`. Because pip
+ranks by version before platform, a dependency can also move to a newer `manylinux_2_28`-only release
+on a later build. That is fine on the Snapmaker U1 (glibc 2.38), and a printer with an older glibc
+refuses the venv install cleanly. A `klipper_requirements.txt` bake is unchanged and stays
+`manylinux2014` only, since those packages land in the system site-packages.
+>>>>>>> Stashed changes
 
 ### A collection can be released on its own tag
 

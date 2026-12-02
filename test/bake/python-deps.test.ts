@@ -19,11 +19,14 @@ function pluginWith(files: Record<string, string>): string {
 
 const ARM64_FLAGS = [
   '--only-binary=:all:',
-  '--platform', 'manylinux2014_aarch64',
   '--python-version', '3.11',
   '--implementation', 'cp',
   '--abi', 'cp311', '--abi', 'abi3', '--abi', 'none',
 ]
+
+function platformsAsked(args: string[]): string[] {
+  return args.flatMap((arg, position) => (arg === '--platform' ? [args[position + 1] ?? ''] : []))
+}
 
 describe('bakePythonDeps', () => {
   it('a plugin with no requirements bakes nothing', () => {
@@ -41,6 +44,24 @@ describe('bakePythonDeps', () => {
     expect(download.command).toBe('python3')
     expect(download.args.slice(0, 6)).toEqual(['-m', 'pip', 'download', '-r', join(dir, 'requirements.txt'), '-d'])
     expect(argAfter(download, '-d')).toBe(join(dir, 'files', 'wheels'))
+    expect(download.args).toEqual(expect.arrayContaining(ARM64_FLAGS))
+  })
+
+  // A dep whose aarch64 cp311 wheels exist only for manylinux_2_28 (python-gphoto2) bakes for the
+  // plugin's own venv, where an older-glibc printer refuses the install cleanly.
+  it('requirements.txt accepts manylinux_2_28 after manylinux2014', () => {
+    const { calls, runner } = fakeRunner()
+    bakePythonDeps(pluginWith({ 'requirements.txt': 'gphoto2\n' }), runner)
+    expect(platformsAsked(nth(calls, 0).args)).toEqual(['manylinux2014_aarch64', 'manylinux_2_28_aarch64'])
+  })
+
+  // A Klipper extra lands in the system site-packages, where a wheel too new for the printer's glibc
+  // breaks Klipper instead of being refused, so it never takes the 2_28 fallback.
+  it('klipper_requirements.txt stays manylinux2014 only', () => {
+    const { calls, runner } = fakeRunner()
+    bakePythonDeps(pluginWith({ 'klipper_requirements.txt': 'humanize\n' }), runner)
+    const download = nth(calls, 0)
+    expect(platformsAsked(download.args)).toEqual(['manylinux2014_aarch64'])
     expect(download.args).toEqual(expect.arrayContaining(ARM64_FLAGS))
   })
 

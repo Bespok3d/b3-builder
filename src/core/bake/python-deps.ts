@@ -6,14 +6,21 @@ import { join } from 'node:path'
 import type { CommandRunner } from './runner.js'
 import { runOrThrow } from './runner.js'
 
-// Class 2 (ADR-0036): bake a plugin's Python deps for the PRINTER's platform (aarch64, glibc/manylinux
-// 2014, CPython 3.11), never the build runner's, so the printer never runs pip. Presence-driven, not a
+// Class 2 (ADR-0036): bake a plugin's Python deps for the PRINTER's platform (aarch64, glibc/manylinux,
+// CPython 3.11), never the build runner's, so the printer never runs pip. Presence-driven, not a
 // manifest bake entry: ADR-0036 fixes the declaration as a plain requirements FILE. requirements.txt ->
 // wheels for the plugin's own venv (installed offline on device); klipper_requirements.txt -> unpacked
 // packages for a Klipper/Moonraker extra symlinked into the system site-packages. Reproduces
 // scripts/bake-deps.sh, whose --only-binary=:all: makes the bake FAIL LOUDLY when a dep in the closure
 // has no aarch64 wheel, rather than ship a broken .b3 to the printer.
-const TARGET_PLATFORM = 'manylinux2014_aarch64'
+// manylinux2014 (glibc 2.17) is the floor every printer meets. The plugin's own venv also accepts
+// manylinux_2_28, for a dep whose aarch64 cp311 wheels exist only for it (python-gphoto2). pip ranks a
+// release by version first and uses platform order only to break a tie, so a dep can move to a newer
+// 2_28-only release on the next build: fine on the U1 (glibc 2.38), and on an older-glibc printer the
+// venv install is refused cleanly. A Klipper extra stays 2014 only: it is linked into the system
+// site-packages, where a wheel too new for the printer breaks Klipper instead of being refused.
+const VENV_PLATFORMS = ['manylinux2014_aarch64', 'manylinux_2_28_aarch64']
+const SYSTEM_SITE_PLATFORMS = ['manylinux2014_aarch64']
 const TARGET_PYTHON = '3.11'
 const TARGET_IMPL = 'cp'
 
@@ -40,7 +47,7 @@ function bakeWheels(pluginDir: string, runner: CommandRunner): void {
   const requirements = join(pluginDir, REQUIREMENTS_DECLARATION)
   if (!existsSync(requirements)) return
   const wheels = resetPayloadDir(join(pluginDir, WHEELS_PAYLOAD_DIR))
-  downloadWheels(requirements, wheels, runner)
+  downloadWheels(requirements, wheels, VENV_PLATFORMS, runner)
 }
 
 function bakeSitePackages(pluginDir: string, runner: CommandRunner): void {
@@ -48,7 +55,7 @@ function bakeSitePackages(pluginDir: string, runner: CommandRunner): void {
   if (!existsSync(requirements)) return
   const sitePackages = resetPayloadDir(join(pluginDir, SITE_PACKAGES_PAYLOAD_DIR))
   const wheelDir = mkdtempSync(join(tmpdir(), 'b3-wheels-'))
-  downloadWheels(requirements, wheelDir, runner)
+  downloadWheels(requirements, wheelDir, SYSTEM_SITE_PLATFORMS, runner)
   wheelsIn(wheelDir).forEach((wheel) => unzipWheel(wheel, sitePackages, runner))
 }
 
@@ -61,7 +68,7 @@ function resetPayloadDir(payloadDir: string): string {
   return payloadDir
 }
 
-function downloadWheels(requirements: string, dest: string, runner: CommandRunner): void {
+function downloadWheels(requirements: string, dest: string, platforms: string[], runner: CommandRunner): void {
   runOrThrow(
     runner,
     {
@@ -69,7 +76,7 @@ function downloadWheels(requirements: string, dest: string, runner: CommandRunne
       args: [
         '-m', 'pip', 'download', '-r', requirements, '-d', dest,
         '--only-binary=:all:',
-        '--platform', TARGET_PLATFORM,
+        ...platforms.flatMap((platform) => ['--platform', platform]),
         '--python-version', TARGET_PYTHON,
         '--implementation', TARGET_IMPL,
         '--abi', 'cp311', '--abi', 'abi3', '--abi', 'none',
