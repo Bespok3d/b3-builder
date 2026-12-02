@@ -139,11 +139,23 @@ architecture. The flags say exactly what target is wanted:
 
 ```sh
 --platform manylinux2014_aarch64
+--platform manylinux_2_28_aarch64   # requirements.txt only
 --python-version 3.11
 --implementation cp
 --abi cp311 --abi abi3 --abi none
 --only-binary=:all:
 ```
+
+`manylinux2014` (glibc 2.17) is the floor every printer meets. A `requirements.txt` bake also accepts
+`manylinux_2_28` (glibc 2.28), because some packages publish their arm64 wheels for Python 3.11 only
+there (`python-gphoto2` is one). pip picks the newest release that fits and only uses the platform to
+break a tie, so a dependency can move to a newer `manylinux_2_28`-only release on your next build
+without any change on your side. That is fine on the Snapmaker U1 (glibc 2.38). On a printer with an
+older glibc, the install into your plugin's venv is refused rather than half done.
+
+A `klipper_requirements.txt` bake stays `manylinux2014` only. Those packages are linked into the
+system site-packages, where a wheel too new for the printer would break Klipper itself instead of
+being refused.
 
 `--only-binary=:all:` is the important one, and it is a feature. It means pip is forbidden from
 falling back to building a package from source. If no compatible prebuilt wheel exists for arm64
@@ -185,7 +197,8 @@ unzip -l dist/my-plugin-0.1.0.b3 | grep wheels
 unzip -l dist/my-plugin-0.1.0.b3 | grep site-packages
 ```
 
-A wheel filename ending in `manylinux2014_aarch64` is right. One ending in `x86_64`, `macosx` or
+A wheel filename ending in `manylinux2014_aarch64` is right, and so is `manylinux_2_28_aarch64` in
+`files/wheels/`. One ending in `x86_64`, `macosx` or
 `win_amd64` means the cross-download flags did not apply, and that package will not run on the
 printer.
 
