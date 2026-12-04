@@ -182,6 +182,7 @@ runs:
         B3D_RELEASE_KIND: ${{ inputs.release-kind }}
         B3D_PUBLISH: ${{ inputs.publish }}
         B3D_PREPARED_RECEIPT: ${{ inputs.prepared-receipt }}
+        B3D_SOURCE: ${{ inputs.source }}
       run: node "$B3D_ACTION_PATH/dist/action/release-context-main.js" plan
 
     - name: Stage plugin source for exact preparation
@@ -189,6 +190,7 @@ runs:
       shell: bash
       env:
         B3D_ACTION_PATH: ${{ github.action_path }}
+        B3D_SOURCE: ${{ inputs.source }}
       run: node "$B3D_ACTION_PATH/dist/action/release-context-main.js" stage-plugin-source
 
     - name: Stage caller-owned package source

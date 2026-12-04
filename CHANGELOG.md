@@ -6,6 +6,12 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ## Unreleased
 
+### A managed release builds from the `source` input
+
+A managed release used to look for plugin dirs at the repo root and ignore the `source` input. It now
+reads `source` like every other step, so a plugin that builds its package into a folder (for example
+`build/`) sets `source: build` and the release packs that folder.
+
 ### A rebuild at the same version is offered as an update
 
 Every package now carries a `fingerprint` in its manifest, covered by the package signature on a
