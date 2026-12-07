@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: Bespok3d/fluidd-plugin
-          ref: 80fff9533b106c26a915dc0ee94bb17bb25d96b9
+          ref: 79b8eeb4bc3c7fe0ce35bd395ebc82a6e6ee56fa
           path: plugins/fluidd-plugin
 
       - uses: actions/checkout@v7

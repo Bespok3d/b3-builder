@@ -65,10 +65,6 @@ import { subListWithoutBuildFingerprints, withoutBuildFingerprints } from './har
 // all-the-tags 0.2.0-pre to 0.2.0). Between the old rail pins and the go-live commits the only change
 // in the three plugin trees is the manifest `version` and the repo-root README, so only the version,
 // the download_url filename and the packages.json key moved here; every payload hash is unchanged.
-//
-// Reconciled again on 2026-12-07, under the same rule: fluidd-plugin became a co-repo. fluidd went to
-// 0.3.0-pre, built with switchboard (its bundle, attributions, description and `provides` moved), and
-// the repo gained the filaman-ui plugin, so the fluidd rail now expects two atoms and two packages.
 
 const NETWORKING_IDENTITY = {
   atomRepo: 'Bespok3d/networking',
@@ -76,8 +72,8 @@ const NETWORKING_IDENTITY = {
   listPublisher: 'PLACEHOLDER',
 }
 
-function loadGoldenAtoms(repoName: string): JsonObject[] {
-  const dir = goldenPath(repoName)
+function loadGoldenAtoms(): JsonObject[] {
+  const dir = goldenPath('networking')
   return readdirSync(dir)
     .filter((name) => name.endsWith('.atom.json'))
     .map((name) => JSON.parse(readFileSync(join(dir, name), 'utf8')) as JsonObject)
@@ -113,7 +109,7 @@ describe('publisher equivalence rail', () => {
       outputDir,
       identity: NETWORKING_IDENTITY,
     })
-    expect(sortAtomsByName(withoutBuildFingerprints(artifacts.atoms))).toEqual(sortAtomsByName(loadGoldenAtoms('networking')))
+    expect(sortAtomsByName(withoutBuildFingerprints(artifacts.atoms))).toEqual(sortAtomsByName(loadGoldenAtoms()))
     expect(subListWithoutBuildFingerprints(withoutAssemblyStamp(artifacts.subList as JsonObject))).toEqual(loadJson(goldenPath('networking', 'index.json')))
     expect(describePackages(artifacts.packages)).toEqual(loadGoldenPackages(goldenPath('networking', 'packages.json')))
   }, 60_000)
@@ -200,7 +196,7 @@ describe('publisher equivalence rail', () => {
       outputDir,
       identity: { atomRepo: NETWORKING_IDENTITY.atomRepo },
     })
-    expect(sortAtomsByName(withoutBuildFingerprints(artifacts.atoms))).toEqual(sortAtomsByName(loadGoldenAtoms('networking')))
+    expect(sortAtomsByName(withoutBuildFingerprints(artifacts.atoms))).toEqual(sortAtomsByName(loadGoldenAtoms()))
     expect(artifacts.subList).toBeNull()
     expect(existsSync(join(outputDir, 'index.json'))).toBe(false)
     expect(describePackages(artifacts.packages)).toEqual(loadGoldenPackages(goldenPath('networking', 'packages.json')))
@@ -210,7 +206,7 @@ describe('publisher equivalence rail', () => {
   // shape end to end. `fluidd-bleeding-edge` is caller curation, not a variant the tool knows about: it
   // carries a manifest but its payload is local-only and gitignored, so the legacy CI never packed it
   // and the migrated release.yml passes it as exclude-dirs. Excluding it here is what that caller does.
-  it('the fluidd atom repo: its .b3s and atoms reproduce the golden, no sub-list', async () => {
+  it('the fluidd atom repo: its .b3 and atom reproduce the golden, no sub-list', async () => {
     const outputDir = mkdtempSync(join(tmpdir(), 'b3-fluidd-'))
     const artifacts = await runPipeline({
       unit: 'repo',
@@ -219,7 +215,7 @@ describe('publisher equivalence rail', () => {
       identity: { atomRepo: 'Bespok3d/fluidd-plugin' },
       exclude: ['fluidd-bleeding-edge'],
     })
-    expect(sortAtomsByName(withoutBuildFingerprints(artifacts.atoms))).toEqual(sortAtomsByName(loadGoldenAtoms('fluidd')))
+    expect(withoutBuildFingerprints(artifacts.atoms)).toEqual([loadJson(goldenPath('fluidd', 'fluidd.atom.json'))])
     expect(artifacts.subList).toBeNull()
     expect(existsSync(join(outputDir, 'index.json'))).toBe(false)
     expect(describePackages(artifacts.packages)).toEqual(loadGoldenPackages(goldenPath('fluidd', 'packages.json')))
