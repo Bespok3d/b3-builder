@@ -2,12 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { JsonObject } from '../core/types.js'
+import { isCandidateVersion, liveVersionOf } from '../core/build/release-kind.js'
 import { packageContents, sha256 } from './verify-package.js'
-
-export function liveVersion(candidate: string): string {
-  if (!candidate.endsWith('-pre') || candidate === '-pre') throw new Error('candidate version must end in -pre')
-  return candidate.slice(0, -4)
-}
 
 export function replaceRuntimeVersion(source: string, candidate: string, live: string): string {
   const assignment = /^(DAEMON_VERSION\s*(?::\s*str\s*)?=\s*)(['"])([^'"\r\n]+)\2/gm
@@ -17,11 +13,11 @@ export function replaceRuntimeVersion(source: string, candidate: string, live: s
 }
 
 export function prepareVersion(manifestPath: string, candidate: string, runtimePath?: string): void {
-  prepareExactVersion(manifestPath, candidate, liveVersion(candidate), runtimePath)
+  prepareExactVersion(manifestPath, candidate, liveVersionOf(candidate), runtimePath)
 }
 
 export function prepareCandidateVersion(manifestPath: string, live: string, runtimePath?: string): void {
-  if (!live || live.endsWith('-pre')) throw new Error('expected a Live version for candidate preparation')
+  if (!live || isCandidateVersion(live)) throw new Error('expected a Live version for candidate preparation')
   prepareExactVersion(manifestPath, live, `${live}-pre`, runtimePath)
 }
 
@@ -46,7 +42,7 @@ export function replaceManifestVersion(source: string, candidate: string, live: 
 export function comparePromotionPackages(candidatePath: string, livePath: string, candidateVersion: string, daemon: boolean): void {
   const candidate = packageContents(candidatePath)
   const live = packageContents(livePath)
-  const targetVersion = liveVersion(candidateVersion)
+  const targetVersion = liveVersionOf(candidateVersion)
   if (candidate.manifest.version !== candidateVersion || live.manifest.version !== targetVersion) throw new Error('promotion versions mismatch')
   const candidatePaths = [...candidate.entries.keys()].filter((path) => path !== 'manifest.json.sig').sort()
   const livePaths = [...live.entries.keys()].filter((path) => path !== 'manifest.json.sig').sort()

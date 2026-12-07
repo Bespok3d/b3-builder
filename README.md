@@ -426,7 +426,8 @@ afternoon, you can [buy me a coffee](https://buymeacoffee.com/unlucio).
 ## Verified unit releases
 
 The Action accepts `release-kind: draft|prerelease|live` (Live by default) and an explicit
-space-separated `selected-ids`. Draft/prerelease versions end in `-pre`; Live versions do not.
+space-separated `selected-ids`. Draft/prerelease versions end in `-pre`, or `-pre.N` when they carry a build number
+(`1.2.3-pre.4`); Live versions do not, and promotion turns either into the plain `1.2.3`.
 The manifest `channel` remains independent. The CLI exposes `--release-kind` and repeatable
 `--select`. Repository builds keep dependency context, while publication and registration use
 only the selected units. Atoms are named `<unit>.<release-kind>.atom.json`.

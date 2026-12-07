@@ -6,6 +6,17 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ## Unreleased
 
+### A Staging version can carry a build number
+
+A Staging version may now end in `-pre.N` (for example `1.2.3-pre.4`) as well as `-pre`. The builder
+treats both as a Staging release, and promotion turns either into the plain `1.2.3`. Before, a
+`-pre.N` version was refused, or taken for a Live one.
+
+### A library consumer can read a plugin's source fingerprint
+
+`pluginFingerprint` is now exported, so a tool that uses the builder as a library can tell whether a
+plugin's source changed since its last build without packing it first.
+
 ### A managed release builds from the `source` input
 
 A managed release used to look for plugin dirs at the repo root and ignore the `source` input. It now

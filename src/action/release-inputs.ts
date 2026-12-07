@@ -4,6 +4,7 @@ import { requestFromArgs } from '../cli/build-request.js'
 import type { BuildRequest } from '../core/types.js'
 import type { ReleaseIdentity } from './release-evidence.js'
 import { sourcesFor } from '../core/build/discovery.js'
+import { isCandidateVersion } from '../core/build/release-kind.js'
 
 export function actionRequest(env: NodeJS.ProcessEnv): BuildRequest {
   const args = ['--source', required(env, 'B3D_SOURCE'), '--out', required(env, 'B3D_OUT'), '--unit', required(env, 'B3D_UNIT'), '--atom-repo', required(env, 'B3D_ATOM_REPO')]
@@ -18,12 +19,12 @@ export function actionRequest(env: NodeJS.ProcessEnv): BuildRequest {
     const tag = required(env, 'GITHUB_REF_NAME')
     const matching = sourcesFor(request).filter((source) => tag.endsWith(`${source.manifest.name}-v${source.manifest.version}`))
     if (matching.length !== 1) throw new Error(`tag does not select exactly one plugin and version: ${tag}`)
-    const inferredKind = String(matching[0]!.manifest.version).endsWith('-pre') ? 'draft' : 'live'
+    const inferredKind = isCandidateVersion(String(matching[0]!.manifest.version)) ? 'draft' : 'live'
     return { ...request, selectedIds: [String(matching[0]!.manifest.name)], releaseKind: env.B3D_RELEASE_KIND ? request.releaseKind : inferredKind }
   }
   if (env.B3D_RELEASE_KIND) return request
   const selected = sourcesFor(request).filter((source) => request.selectedIds?.includes(String(source.manifest.name)))
-  return { ...request, releaseKind: selected.length && selected.every((source) => String(source.manifest.version).endsWith('-pre')) ? 'draft' : 'live' }
+  return { ...request, releaseKind: selected.length && selected.every((source) => isCandidateVersion(String(source.manifest.version))) ? 'draft' : 'live' }
 }
 
 export function actionIdentity(env: NodeJS.ProcessEnv): ReleaseIdentity {

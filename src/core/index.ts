@@ -9,6 +9,9 @@ export { publisherRequest } from './request.js'
 export { NotPortedError, describeError } from './errors.js'
 export { packIfChanged } from './build/skip-unchanged.js'
 export { builderVersion } from './version.js'
+// The source fingerprint packIfChanged keys on, exported so a library consumer can tell whether a
+// plugin's source changed since its last build without packing it first.
+export { pluginFingerprint } from './build/fingerprint.js'
 // The class-aware refuse-to-pack gate (R2) and the bake dispatcher (R1), exported so the app's bundle
 // glue (a library consumer that packs via packIfChanged, not the full pipeline) enforces the same "was it
 // baked?" invariant the pipeline's gate step does: it bakes a not-yet-baked payload then asserts.

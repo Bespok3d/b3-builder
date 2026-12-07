@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { execFileSync } from 'node:child_process'
-import { replaceManifestVersion, replaceRuntimeVersion, liveVersion } from './version-only.js'
+import { replaceManifestVersion, replaceRuntimeVersion } from './version-only.js'
+import { liveVersionOf } from '../core/build/release-kind.js'
 
 export interface VersionField { path: string; candidateVersion: string; kind: 'manifest' | 'daemon-runtime' }
 
@@ -15,7 +16,7 @@ export function verifyVersionOnlyCommit(repository: string, candidateCommit: str
 function verifyField(repository: string, candidateCommit: string, liveCommit: string, field: VersionField): void {
   const candidate = git(repository, ['show', `${candidateCommit}:${field.path}`]).toString('utf8')
   const live = git(repository, ['show', `${liveCommit}:${field.path}`])
-  const targetVersion = liveVersion(field.candidateVersion)
+  const targetVersion = liveVersionOf(field.candidateVersion)
   const expected = field.kind === 'manifest' ? replaceManifestVersion(candidate, field.candidateVersion, targetVersion) : replaceRuntimeVersion(candidate, field.candidateVersion, targetVersion)
   if (!Buffer.from(expected).equals(live)) throw new Error(`non-version source change: ${field.path}`)
   const candidateMode = git(repository, ['ls-tree', candidateCommit, '--', field.path]).toString('utf8').split(' ')[0]

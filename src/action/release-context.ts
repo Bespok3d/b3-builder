@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { discoverRepoSources } from '../core/build/discovery.js'
-import { assertReleaseVersion, releaseKind } from '../core/build/release-kind.js'
+import { assertReleaseVersion, isCandidateVersion, releaseKind } from '../core/build/release-kind.js'
 import type { ReleaseKind } from '../core/types.js'
 
 export interface ConsumerEvent {
@@ -28,7 +28,7 @@ export function consumerContext(event: ConsumerEvent, root: string): ReleaseCont
   if (selectedIds.length !== 1 || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(selectedIds[0]!)) throw new Error('one explicit selected unit is required per release tag')
   const matches = manifests.filter((manifest) => manifest.name === selectedIds[0])
   if (matches.length !== 1 || tag !== manifestTag(matches[0]!, event.tagPrefix)) throw new Error('prospective tag/selected unit/version mismatch')
-  const kind = releaseKind(event.requestedKind || (matches[0]!.version.endsWith('-pre') ? 'draft' : 'live'))
+  const kind = releaseKind(event.requestedKind || (isCandidateVersion(matches[0]!.version) ? 'draft' : 'live'))
   assertReleaseVersion(matches[0]!.version, kind)
   ;[event.sourceCommit, event.builderCommit, event.registerCommit].forEach((commit) => { if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('exact source and tooling pins required') })
   return { repository: event.repository, sourceCommit: event.sourceCommit, tag, selectedIds, releaseKind: kind, builderCommit: event.builderCommit, registerCommit: event.registerCommit, publish: push || event.publish, preparedOnly: Boolean(event.preparedTag) || (!push && event.publish) }

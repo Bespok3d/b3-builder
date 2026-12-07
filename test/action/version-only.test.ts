@@ -70,3 +70,11 @@ it('rejects a promotion whose live package drops the fingerprint the candidate c
   archive.writeZip(live.path)
   expect(() => comparePromotionPackages(candidate.path, live.path, '1.0.0-pre', false)).toThrow('non-version manifest change')
 })
+
+it('accepts a clean promotion of a Staging build number candidate', () => {
+  const manifest = { name: 'build-number-fixture', version: '1.0.0-pre.4' }
+  const source = stubPluginDir(manifest)
+  const candidate = packPlugin(manifest, source, source, CANDIDATE_FINGERPRINT)
+  const live = packPlugin({ ...manifest, version: '1.0.0' }, source, source, LIVE_FINGERPRINT)
+  expect(() => comparePromotionPackages(candidate.path, live.path, '1.0.0-pre.4', false)).not.toThrow()
+})

@@ -8,9 +8,21 @@ export function releaseKind(value: string = 'live'): ReleaseKind {
   throw new Error(`invalid release kind: ${value}`)
 }
 
+// A Staging version ends in -pre, or in -pre.N once it carries a build number (1.2.3-pre.4).
+const CANDIDATE_SUFFIX = /-pre(\.[1-9][0-9]*)?$/
+
+export function isCandidateVersion(version: string): boolean {
+  return CANDIDATE_SUFFIX.test(version)
+}
+
+export function liveVersionOf(candidate: string): string {
+  const live = candidate.replace(CANDIDATE_SUFFIX, '')
+  if (live === candidate || !live) throw new Error(`candidate version must end in -pre or -pre.N: ${candidate}`)
+  return live
+}
+
 export function assertReleaseVersion(version: string, kind: ReleaseKind): void {
-  const candidate = version.endsWith('-pre')
-  if (candidate !== (kind !== 'live')) throw new Error(`${kind} release requires ${kind === 'live' ? 'no' : 'a'} terminal -pre: ${version}`)
+  if (isCandidateVersion(version) !== (kind !== 'live')) throw new Error(`${kind} release requires ${kind === 'live' ? 'no' : 'a'} terminal -pre or -pre.N: ${version}`)
 }
 
 export function selectedAtoms(atoms: JsonObject[], selectedIds?: string[]): JsonObject[] {
