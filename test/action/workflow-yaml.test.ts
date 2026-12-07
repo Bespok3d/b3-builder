@@ -19,8 +19,8 @@ it('parses the complete composite Action and propagates every declared release i
   expect(action.runs.steps.find((step) => step.run?.includes('release-main.js" preview'))).toMatchObject({
     env: { B3D_BAKE: '${{ inputs.bake }}' },
   })
-  expect(action.runs.steps.find((step) => step.uses === 'actions/download-artifact@v4')?.with?.['artifact-ids']).toBe('${{ steps.context.outputs.prepared-artifact-id }}')
-  expect(action.runs.steps.find((step) => step.uses === 'actions/upload-artifact@v4' && step.with?.name === 'verified-unit-receipt')).toBeDefined()
+  expect(action.runs.steps.find((step) => step.uses === 'actions/download-artifact@v8')?.with?.['artifact-ids']).toBe('${{ steps.context.outputs.prepared-artifact-id }}')
+  expect(action.runs.steps.find((step) => step.uses === 'actions/upload-artifact@v7' && step.with?.name === 'verified-unit-receipt')).toBeDefined()
 })
 it.each(['daemon', 'adapters', 'plugins/networking', 'plugins/spoolman-klipper-helper'])('%s parses and permits only the read access needed for prepared outputs', (repo) => {
   const document = parseDocument(consumerSource(`${repo}/.github/workflows/release.yml`).toString('utf8'))

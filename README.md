@@ -340,7 +340,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: Bespok3d/b3-builder@<reviewed-commit-sha>
@@ -378,7 +378,7 @@ jobs:
 | `expected-source-sha` | exact commit required for a manual managed run | empty |
 | `prepared-receipt` | receipt JSON required for manual publication of a prepared run | empty |
 | `register-commit` | full commit of the registration action used by the caller | builder commit for builder-owned list registration |
-| `node-version` | Node.js version the pipeline runs on | `'24'` |
+| `node-version` | Node.js version the pipeline runs on | `'26'` |
 
 Tokens: the releases and the list asset use the workflow's own `github.token`, which needs
 `permissions: contents: write` (as in the example). Registering into a separate index-of-lists repo

@@ -124,7 +124,7 @@ inputs:
   node-version:
     description: Node.js version the build and the pipeline run on
     required: false
-    default: '24'
+    default: '26'
 
 outputs:
   publish:
@@ -141,17 +141,17 @@ runs:
   using: composite
   steps:
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
         node-version: ${{ inputs.node-version }}
 
     - name: Set up Docker buildx (for docker-c / docker-ko bakes)
       if: ${{ inputs.prepared-only != 'true' }}
-      uses: docker/setup-buildx-action@v3
+      uses: docker/setup-buildx-action@v4
 
     - name: Expose the Actions layer cache to buildx
       if: ${{ inputs.prepared-only != 'true' }}
-      uses: crazy-max/ghaction-github-runtime@v3
+      uses: crazy-max/ghaction-github-runtime@v4
 
     - name: Build the b3-builder core
       shell: bash
@@ -202,7 +202,7 @@ runs:
 
     - name: Download the exact prepared archive
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.prepared-only == 'true' }}
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         artifact-ids: ${{ steps.context.outputs.prepared-artifact-id }}
         path: .
@@ -408,7 +408,7 @@ runs:
     - name: Keep the exact prepared archive
       id: prepared-artifact
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.publish == 'false' }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: verified-unit-outputs
         path: verified-unit-outputs.tar.gz
@@ -425,7 +425,7 @@ runs:
 
     - name: Keep the receipt and annotated-tag message
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.publish == 'false' }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: verified-unit-receipt
         path: |

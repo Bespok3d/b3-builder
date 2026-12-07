@@ -26,7 +26,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -104,7 +104,7 @@ and leaves the finished per-plugin entries in the output directory for somebody 
 | `exclude-dirs` | Space-separated directory names that hold a manifest but must never publish |
 | `provider-indexes` | Space-separated published index.json locations (a path or an http(s) URL) read for the services plugins in other repos provide |
 | `publish` | `'false'` builds, tests, packs and indexes but cuts no release. Use for pull request builds |
-| `node-version` | Defaults to `20` |
+| `node-version` | Defaults to `'26'` |
 
 ## Getting the most out of it
 
