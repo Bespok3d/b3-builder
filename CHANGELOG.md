@@ -4,7 +4,9 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ---
 
-## Unreleased
+## 0.1.0
+
+The builder is now on npm: `npm install -g @bespok3d/builder`.
 
 ### A Staging version can carry a build number
 

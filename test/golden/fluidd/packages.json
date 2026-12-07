@@ -1,9 +1,74 @@
 {
-  "fluidd-0.2.0.b3": {
+  "filaman-ui-0.1.0-pre.b3": {
     "entries": [
       {
-        "path": "files/b3d-tool-buttons.js.tmpl",
-        "sha256": "9a105edca84eb284fc0ce8ec869d8592f40adc68823f1f6fa98ac7113ca3bb74"
+        "path": "files/ui-modules/filaman-ui.mjs",
+        "sha256": "e50903f51d0f065f41ab5640145f6f1027142fa8cabcb8cbe07047b1049ae3c6"
+      }
+    ],
+    "manifest": {
+      "name": "filaman-ui",
+      "title": "FilaMan card",
+      "version": "0.1.0-pre",
+      "author": "ManuelW77",
+      "min_daemon_version": "0.16.0",
+      "description": "A FilaMan card in Fluidd and Mainsail: the spool FilaMan has on each extruder, with its colour and the filament left, a button to clear a spool and one to send the spools again. It only shows on a printer where FilaMan runs.",
+      "tagline": "FilaMan's spools on the Fluidd and Mainsail dashboard.",
+      "category": "filament",
+      "channel": "stable",
+      "printer_specific": false,
+      "source": "https://github.com/Bespok3d/fluidd-plugin",
+      "homepage": "https://github.com/Bespok3d/fluidd-plugin",
+      "changelog": "doc/CHANGELOG.md",
+      "published_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "publisher": "PLACEHOLDER",
+      "provides": [],
+      "require": [
+        {
+          "service": "switchboard",
+          "cardinality": "many"
+        }
+      ],
+      "conflicts": [],
+      "requires": {
+        "capabilities": [
+          "klipper-generic"
+        ]
+      },
+      "permissions": [
+        "ui-module"
+      ],
+      "install": {
+        "place": [
+          {
+            "class": "ui-module",
+            "src": "files/ui-modules/filaman-ui.mjs",
+            "name": "filaman-ui.mjs"
+          }
+        ]
+      },
+      "conflict_resolutions": [],
+      "files": [
+        {
+          "path": "files/ui-modules/filaman-ui.mjs",
+          "sha256": "e50903f51d0f065f41ab5640145f6f1027142fa8cabcb8cbe07047b1049ae3c6",
+          "mode": "644"
+        }
+      ],
+      "license": "https://github.com/Bespok3d/fluidd-plugin/blob/dev/filaman-ui/doc/LICENSE",
+      "attributions": "# Attributions - filaman-ui\n\n**Plugin author:** ManuelW77 (the FilaMan card), packaged as a UI plugin by Bespok3d\n\nShows FilaMan's spools in Fluidd and Mainsail.\n\n| Upstream project | Author | Licence | Needed at runtime | Code ships in this package |\n| --- | --- | --- | --- | --- |\n| FilaMan card for Fluidd | ManuelW77 | GPL-3.0 | yes | yes |\n| FilaMan | ManuelW77 | see the filaman plugin | yes, for the card to show | no |\n| switchboard | unlucio and the Bespok3d contributors | GPL-3.0 | yes | no |\n\nThe card started as ManuelW77's floating FilaMan card for Fluidd. This package carries the same card as\na switchboard UI plugin, so it shows in Fluidd and in Mainsail. FilaMan itself comes from the\nfilaman plugin, and switchboard from the Fluidd or Mainsail plugin.\n"
+    }
+  },
+  "fluidd-0.3.0-pre.b3": {
+    "entries": [
+      {
+        "path": "files/fluidd/.switchboard-build",
+        "sha256": "c03acbc0f888a45074870fe6309cfd639e6a3a0800855001ff6e40e2177626fd"
+      },
+      {
+        "path": "files/fluidd/.version",
+        "sha256": "578256a049d37d54955575f7237ba0a038a6d32be00cbba9e23fc4bad4318674"
       },
       {
         "path": "files/fluidd/assets/_plugin-vue2_normalizer-BGKUv7Z2.js",
@@ -14,12 +79,16 @@
         "sha256": "fffb7e031dc60a22c4f744a8c394f03539eb4a5c64d1993ec4b46ebafaa9ac27"
       },
       {
-        "path": "files/fluidd/assets/AfcPrintStartDialogTool-BQT3cRm2.js",
-        "sha256": "73f8cf448f4dcb8dcb9ee759b5f0d3831cf8c0782c245c74044fa79d58b9b5cd"
+        "path": "files/fluidd/assets/AfcPrintStartDialogTool-SPj5QavG.js",
+        "sha256": "172f415f161a470c8a58d14a80060bef1c6e49f3d2b3248947f1e7166047ba0d"
       },
       {
-        "path": "files/fluidd/assets/AppBtnCollapseGroup-D3wt7InZ.js",
-        "sha256": "3cb1afddb35e190928d6887de128864460616ee34cfc3c642325db5ffb935e5b"
+        "path": "files/fluidd/assets/AppBtn-1WM5ldbP.js",
+        "sha256": "db95ccdad478abedc569b5384abbb5781ed63069b93b3edf53ffbdee27b8cfa1"
+      },
+      {
+        "path": "files/fluidd/assets/AppBtnCollapseGroup-DltGo91n.js",
+        "sha256": "a88ca02fce9be799791207340cb04c2e5566f6827021b1c723f1c2da15c3e4a2"
       },
       {
         "path": "files/fluidd/assets/AppChart-CaRjef7V.js",
@@ -30,8 +99,8 @@
         "sha256": "015e8516d2dfe3083ca39f456d48b66b2206f87a8e633f5575f09b900da525cb"
       },
       {
-        "path": "files/fluidd/assets/AppColorPicker-CzgFGFlL.js",
-        "sha256": "4089d0cd3f51ea0d4105af4090c3caa081eeeabd0c67b508493a0f780fca103e"
+        "path": "files/fluidd/assets/AppColorPicker-BYu4wDbW.js",
+        "sha256": "877e0b4686e140113184ce9f9d893786a9a7bebfab3881352269a6000e67fb51"
       },
       {
         "path": "files/fluidd/assets/AppColorPicker-DY59qRAE.css",
@@ -46,12 +115,20 @@
         "sha256": "c5dd70c4c7144704245944b1ff68910b034da1260e243b79a7903fb4f55ca0ca"
       },
       {
-        "path": "files/fluidd/assets/AppNamedSlider-CmCqChwb.js",
-        "sha256": "1fdbecb391e065aefc56a8fe0dfd19d9ce217829136f72e01b7e992a8f4c4b45"
+        "path": "files/fluidd/assets/AppInlineHelp-BDkI72c1.js",
+        "sha256": "7a5a6368d6961f48ca9f429a7e4ddbd65461a28fc5d3608162f0a3b393777c0a"
       },
       {
-        "path": "files/fluidd/assets/AppSettingsNav-B6exGjxw.js",
-        "sha256": "a36724f34d8016945417bbefd12f693ed45f0cfa33f4ee163319f23ff8429537"
+        "path": "files/fluidd/assets/AppInlineHelp-DWfQuZat.css",
+        "sha256": "bbab3e1c84c11b5c21c4c3bf4523c79d2d8d92afb9616c6ec1926f9a1c488f10"
+      },
+      {
+        "path": "files/fluidd/assets/AppNamedSlider-jxdpTvDX.js",
+        "sha256": "221f40b3547bba4dcc3b220426eb7501e5a20b093cd071693051f74efa77f28b"
+      },
+      {
+        "path": "files/fluidd/assets/AppSettingsNav-BzSCYt9m.js",
+        "sha256": "e8357071a113e9e9cab2985203fb17b0e476d2f3db8c1e3a404d190dca698e5b"
       },
       {
         "path": "files/fluidd/assets/AppTextField-KTP7MU6R.js",
@@ -62,12 +139,12 @@
         "sha256": "7cd2e31a1e7ea34a6f8b007c2f657e1d0642eb52aaa37fb40615e2ff10bf2b42"
       },
       {
-        "path": "files/fluidd/assets/BeaconCard-BtL_yy-W.js",
-        "sha256": "9b5df77f3eef433d96aedf10bcf006197b0a08759a595f5d0e53e98b84fa2abf"
-      },
-      {
         "path": "files/fluidd/assets/BeaconCard-CEcIMqLQ.css",
         "sha256": "e45f9fb0e9e4fe2b4e6b5c28ce62c93a8223236010577e24621d43df0caeed65"
+      },
+      {
+        "path": "files/fluidd/assets/BeaconCard-DgwV4XcP.js",
+        "sha256": "1a1f88f7cf0e1c19845272dca8bae77c7726d15d44a1f6a141b0d43be0e22960"
       },
       {
         "path": "files/fluidd/assets/browser-CD6speBm.js",
@@ -82,20 +159,20 @@
         "sha256": "77f902557231f95c4c71ae517d09a1a842753656f5f665086b3e5ad8095538da"
       },
       {
-        "path": "files/fluidd/assets/Configure-BqVvlyi2.js",
-        "sha256": "ebb1b0a2a1806bb22c2b4c358fddbd76cc32aebf15f577264af5667e01fc28fd"
+        "path": "files/fluidd/assets/Configure-Drxm1asj.js",
+        "sha256": "7a700dba05f87d9a7cc1945cbd0b78a6c36b5d7248eeebee2f8e201f3d04a2cd"
       },
       {
         "path": "files/fluidd/assets/Configure-jpJLplJh.css",
         "sha256": "5e5238243fe417828964ac60044af7450fb65b4644ad28e253e9b2d89f576fa2"
       },
       {
-        "path": "files/fluidd/assets/Console-HNYRLpLH.js",
-        "sha256": "5027f256203cc582c8248c7c5a6e8afbc52039ce65269b4f42aa05ef7d543d09"
+        "path": "files/fluidd/assets/Console-CD5GiMsX.js",
+        "sha256": "0b89e1476d9c07eb8bb88268188fe8e3b0a351e61d8e2f23db67616e05073046"
       },
       {
-        "path": "files/fluidd/assets/ConsoleCard-kSbAf-JB.js",
-        "sha256": "00589697ef3c24137c39c2269c151854f72507eef0c60a6de31c4ef6c8fce2db"
+        "path": "files/fluidd/assets/ConsoleCard-CeyFMR5G.js",
+        "sha256": "72221bff58b07655ee051ee8b0dfc59dfe28dcb36c8669273902b930b79073df"
       },
       {
         "path": "files/fluidd/assets/ConsoleCard-wznOIkYo.css",
@@ -118,12 +195,12 @@
         "sha256": "ecc69448d1689929a4ccd70c4d476b7d71c4b42de3f85face15a983de45c6585"
       },
       {
-        "path": "files/fluidd/assets/Dashboard-Bu4hE5X6.js",
-        "sha256": "dd76fcded80337f0d6be8db78af5a54882af0a4f5d34a2b4db18efc7cf949aba"
+        "path": "files/fluidd/assets/Dashboard-C80wTzsj.js",
+        "sha256": "d33bd8ab347127d48a17703118a3930b0bf30f5022f815799fb37c2bbfc20af0"
       },
       {
-        "path": "files/fluidd/assets/Dashboard-CKV2ZgbB.css",
-        "sha256": "c2df4d46157d49fea89b94c6c5751453c76abf7493a5ac3ee3e34a9f13f3bd84"
+        "path": "files/fluidd/assets/Dashboard-rzm0vYsa.css",
+        "sha256": "63fabebe1551d04396d6f58b40705244c66df212c3983d11d9cbb66db6b653c3"
       },
       {
         "path": "files/fluidd/assets/de-BoAhsOzX.js",
@@ -138,64 +215,64 @@
         "sha256": "8045e26f6da5d81a8703d56eb13710d5cf218dcb218767d3c0584709d3347e04"
       },
       {
-        "path": "files/fluidd/assets/Diagnostics-BbM4Re7j.js",
-        "sha256": "2a27db2f9b567f1d790aec7b06892565a50b9b052ef1be179fda95e71d59ed1f"
+        "path": "files/fluidd/assets/Diagnostics-9a7a9hn8.js",
+        "sha256": "637f6b8e59090babd334f64ba95fe60f8cb293600d8944667ef9e32a13c3b973"
       },
       {
-        "path": "files/fluidd/assets/DiskUsageCard-DFzmTL94.js",
-        "sha256": "55b0019ca6a0b7195f1f18ef53c181d90e886b1c2369b0e703a3947fbf46007d"
+        "path": "files/fluidd/assets/DiskUsageCard-D6A3txMh.js",
+        "sha256": "6caae3d4c66f8891471456d993d26358cb5724feeda29f6b9e0503d3964ba699"
       },
       {
-        "path": "files/fluidd/assets/dynamicImports-qNCGxksJ.js",
-        "sha256": "734e303e2d012656d50e25cf2ab7f27bed8895cbe189cf44403937e683d3d359"
+        "path": "files/fluidd/assets/dynamicImports-DCr9GoOf.js",
+        "sha256": "2617a13fda545364e261e23b3f53de255bc54c6e19894aff845ba579ad22db86"
       },
       {
         "path": "files/fluidd/assets/editor.worker-CRz__AKW.js",
         "sha256": "a8d36cd1157642e5729b76731d3c20eb4f773c7706594643e5baa7791861629d"
       },
       {
-        "path": "files/fluidd/assets/en-Bf4yA98I.js",
-        "sha256": "56daaf3aa3ac6549af69e0f4e80b067f0cef3cbd18e4ed438c21017f2dfeed5d"
+        "path": "files/fluidd/assets/en-tFe2J56r.js",
+        "sha256": "a2a17afe46c3230499e88b2fc373b4192884a8241c0af463afd342234c8bcbca"
       },
       {
         "path": "files/fluidd/assets/es-Bwg3ZCwV.js",
         "sha256": "64aadf9363bdc2abee1bafeba6e716b5bed867bd4189b91da5bb03dda823af1b"
       },
       {
-        "path": "files/fluidd/assets/file-data-transfer-BphkXqDT.js",
-        "sha256": "4e1c6045f0d257a787b365dc6d5cbd4bb032ece7318b45635ad391c72e52669f"
+        "path": "files/fluidd/assets/file-data-transfer-BcuT1Pk-.js",
+        "sha256": "35435ed21ba0b081c8ad344593ab748125a2485597e4efb5e3fbfc7d78363972"
+      },
+      {
+        "path": "files/fluidd/assets/FileSystem-aw4CgqFT.js",
+        "sha256": "9937e10f08f9d3d5999fb5ea7adcde5a2ff93f97fbad1cdfd90946a0eadd4073"
       },
       {
         "path": "files/fluidd/assets/FileSystem-DqQH7wGv.css",
         "sha256": "50ad74cbb89ba8b932f2a0cc246757a57161563c8c044bc6b143628d08e45d9e"
       },
       {
-        "path": "files/fluidd/assets/FileSystem-gdaQO3e4.js",
-        "sha256": "1ba29c5093c81d768617e268d6ce62b2ed9a5318654e14e80b50efd51d9341a2"
-      },
-      {
         "path": "files/fluidd/assets/fr-Dm-7EG40.js",
         "sha256": "ea1adcc88960cbce9a21cc8a1c00d4e959a3e08f2d14ce5c86b0633059d35c55"
       },
       {
-        "path": "files/fluidd/assets/FullscreenCamera-CowZ90zr.js",
-        "sha256": "5b47aebb95e821d98d9ab3f1ad5c58ec72255b2cb6d81c48156af9821b8fa04a"
+        "path": "files/fluidd/assets/FullscreenCamera-BVyzWSEJ.js",
+        "sha256": "355062f4ef080000b0f4234b692602a0461c5bd6a970e3c0fff0d96aef856942"
       },
       {
-        "path": "files/fluidd/assets/GcodePreview-DFkzV0iS.js",
-        "sha256": "eadc495de9bdf7d31eb0fab5bd8b71df325767b098337db1e4d492f6ff1ffcd1"
+        "path": "files/fluidd/assets/GcodePreview-B-8qXhmM.js",
+        "sha256": "74591d9bf78dc382d220ddf2f05985b6429426e20ebf4583ef5f73f0006a8750"
       },
       {
         "path": "files/fluidd/assets/GcodePreviewCard-2sNt3_AG.css",
         "sha256": "10ae8cb7c55d220786c6209ed4dd3e64936939cd4d4396ce8eafb77e2b4a80ff"
       },
       {
-        "path": "files/fluidd/assets/GcodePreviewCard-BpEcUlUl.js",
-        "sha256": "0d20c9a22bc70a345b6093b67e6be7399d2a02e1fe23f32f4a2e5674a1f17b4a"
+        "path": "files/fluidd/assets/GcodePreviewCard-BQufXIeq.js",
+        "sha256": "68f5c568d2a6d72ea2baf30da0b3e84693870bea130ce66ed8235252c316ac51"
       },
       {
-        "path": "files/fluidd/assets/History-DXuBOM-_.js",
-        "sha256": "c12badf0391aca01fd030c0a94dbcd9ffd9ece653a257f0dd9361af399c09477"
+        "path": "files/fluidd/assets/History-CkLIZFoQ.js",
+        "sha256": "cd3f66bbb5be8e5710fad50a8f51617ed24ce37f0a51e94ef273e7e149d2c1a6"
       },
       {
         "path": "files/fluidd/assets/History-IqaLA2bn.css",
@@ -210,20 +287,20 @@
         "sha256": "b5e74234a36b7f373f84d6630299fe8bd8ae84ed7ee6964f8b0b82e40f26200d"
       },
       {
-        "path": "files/fluidd/assets/Icons-DelM7gxf.js",
-        "sha256": "fe57349ec9bcd3787b65807745eee25aea5956c776b60c3e1484347efef04038"
+        "path": "files/fluidd/assets/Icons-KOYMaA0l.js",
+        "sha256": "b2d7e373fd2f3a9f865db5e2aa45b6f5217468e043a8a843f3c7703e5f32c1aa"
       },
       {
         "path": "files/fluidd/assets/IframeCamera-ETdKQ-GD.js",
         "sha256": "049d6468755b39cf39089d2ac1af939903e5b818c7790364119a9f8c31a700b5"
       },
       {
-        "path": "files/fluidd/assets/index-B5NJjjpu.js",
-        "sha256": "26aefadf2339256e8147db53f0b4b62336011d8ddb8a765de79d2cc07af00f4d"
+        "path": "files/fluidd/assets/index-C9lAIXLX.js",
+        "sha256": "320461ee4d837b1f52fecca17833497419f4f6b4b095c16b8dc3cf12e000561f"
       },
       {
-        "path": "files/fluidd/assets/index-DW9TONRi.css",
-        "sha256": "d0746c0310806c442e415a91be48f0beebed7cd663afdacb1f72e73788a65718"
+        "path": "files/fluidd/assets/index-CO8hy2aQ.css",
+        "sha256": "e9f71be86b057e6059b1e33c04b15f6643004842ff1907266695de278066d91a"
       },
       {
         "path": "files/fluidd/assets/IpstreamCamera-BS0UnwOH.js",
@@ -238,20 +315,20 @@
         "sha256": "39199df3d03a86b0c0e4baa461483205adec7589c68a75272d51c5429970e55a"
       },
       {
-        "path": "files/fluidd/assets/JobHistoryItemStatus-ir4et7pw.js",
-        "sha256": "e3f23fa49ffd16bc1de625131fb6b82c4f2797701f807dbcd269e179692bcd53"
+        "path": "files/fluidd/assets/JobHistoryItemStatus-aAeCb7KG.js",
+        "sha256": "3d371f264278533715b531aa18ffcce302419b342053c17e2254ed1963ec16e1"
       },
       {
-        "path": "files/fluidd/assets/JobQueueCard-CrDSIGmA.js",
-        "sha256": "25dc204cfd2427f81d78a57fe2afced5b569b5df224380549ef70b5c0def0c4a"
+        "path": "files/fluidd/assets/JobQueueCard-W5BjCs1u.js",
+        "sha256": "be93ba3e9209a81b3c83155fb28326d8b1548e084c5c845133cafd32a8182cba"
       },
       {
         "path": "files/fluidd/assets/JobQueueCard-wD83NPR2.css",
         "sha256": "d3a2e680a176ac1404c3d5b718f05a1252eddd27d28776bbd4d6086ab354441c"
       },
       {
-        "path": "files/fluidd/assets/Jobs-BVOXC6aL.js",
-        "sha256": "16878ad140d0db922f9e3198b0e80c1793fc23ae406b3e49515b28f4dcc4d5e7"
+        "path": "files/fluidd/assets/Jobs-B9Py-F5b.js",
+        "sha256": "3cc3c52b85940ee6d9376de0fb153a54839d717d1aef9e11580cea59be20b832"
       },
       {
         "path": "files/fluidd/assets/json.worker-CV9fqkUp.js",
@@ -274,8 +351,8 @@
         "sha256": "8d4ab6c0a4aec8455ba8bf053ad45c792a07cd9c52ef40eb0a96232e86dcc9b6"
       },
       {
-        "path": "files/fluidd/assets/MacroCategorySettings-DEwzuryi.js",
-        "sha256": "4dc9556e2e3e991e8b12871dde4994f8ca84e3458c5f6266c128da2d91d3dab5"
+        "path": "files/fluidd/assets/MacroCategorySettings-DdkAhKjD.js",
+        "sha256": "439abfb564008b0b97f39378996992c4d4a117fb061bee8b549a5ebf1fe63da8"
       },
       {
         "path": "files/fluidd/assets/markdown-Cimd5fb3.js",
@@ -310,8 +387,8 @@
         "sha256": "e45c1c03004b5427bef1bd70b456913751ae528d19642f9a24a38390ff4c194b"
       },
       {
-        "path": "files/fluidd/assets/NotFound-_alnQtA2.js",
-        "sha256": "2f5d496a5b99b2d4f63bd5289e1b0c2c243b1cfc82e9ffee7faa490a5c1044c3"
+        "path": "files/fluidd/assets/NotFound-BzcAHvDp.js",
+        "sha256": "57c48c5ef2d25c5064b7b52f9a59134f91c123c719f725e9194dd0c0fe9c027e"
       },
       {
         "path": "files/fluidd/assets/parseGcode.worker-BFePDIup.js",
@@ -642,12 +719,12 @@
         "sha256": "e0d937ae2b5c467d71df72998af6fbc011aac1a413ad3312cb4b824e5499b8c8"
       },
       {
-        "path": "files/fluidd/assets/Settings-D-7ouhHX.js",
-        "sha256": "862d06bbd764518f0b6c6f3fd6c1b6d0ea3040358c459ec21523279cdadedb1d"
-      },
-      {
         "path": "files/fluidd/assets/Settings-DBzJD1xO.css",
         "sha256": "5d5cfb9d5aaf329f96fc3296666c2a3a223d07daebe21bc9f8fe2196d361b1b6"
+      },
+      {
+        "path": "files/fluidd/assets/Settings-Gs85jRty.js",
+        "sha256": "d1cbe07b7963c0d768071d7f74762f4b7d5b07039438d1b272d0114dc20b5425"
       },
       {
         "path": "files/fluidd/assets/setupMonaco-8QMfTM_X.css",
@@ -666,16 +743,16 @@
         "sha256": "161de30cd29a9a89b321e00f268f571a6b9043a160c747dbc8d54d774fd95428"
       },
       {
-        "path": "files/fluidd/assets/socketActions-Bkx2KJOe.js",
-        "sha256": "053ac0290ae21c8d7823774b22d3dd00d11be7dfbcd5caebdfad270c0f128cb7"
+        "path": "files/fluidd/assets/socketActions-_4PXNV_y.js",
+        "sha256": "eb7e43d1c187f898481c1e394faf480f36389ed83ba5c8390b85aea81ab2924a"
       },
       {
         "path": "files/fluidd/assets/sv-C7gGT_f4.js",
         "sha256": "7ab3d1807726a1c56e8f825a4bfda24ece15b456f3102c6281021cef08af1886"
       },
       {
-        "path": "files/fluidd/assets/System-BlvP9rKp.js",
-        "sha256": "0d990bda063d470a38cf46f5bb2727541c2b8fdf5625e6bd792186d2211ed8b7"
+        "path": "files/fluidd/assets/System-RV73T4-5.js",
+        "sha256": "057f45ca102039b4969d991bdef886d7da43c22589fc16d734790d5c7059f429"
       },
       {
         "path": "files/fluidd/assets/ta-DnSl_jkx.js",
@@ -686,16 +763,16 @@
         "sha256": "166bef96efabe34f525979a1a47af58cbbc09c2c412d335839c2bb85513d2d0e"
       },
       {
+        "path": "files/fluidd/assets/Timelapse-3Db5gCN0.js",
+        "sha256": "f103a7986d748924a63e91725020ac75fe2dad148d719df71b2d011afa421ac9"
+      },
+      {
         "path": "files/fluidd/assets/Timelapse-C8nYrEGX.css",
         "sha256": "872a101e6836e4168722ac6ec3173d26dbdc9f9d622f2698302ca5eda4f6c66d"
       },
       {
-        "path": "files/fluidd/assets/Timelapse-DOagNpgZ.js",
-        "sha256": "7e4be61795711138770685f3fa6f0074fffa1ba0cb09f9e0c4199ebe7afc217f"
-      },
-      {
-        "path": "files/fluidd/assets/TimelapseRenderSettingsDialog-Cps2wzll.js",
-        "sha256": "7b435db31b9e0260bc562900694d249023f4135e5bfce5cbcdced8ab1e6b6b28"
+        "path": "files/fluidd/assets/TimelapseRenderSettingsDialog-qWR8jGjT.js",
+        "sha256": "8987d9cca7f083c29f8741f5b383c20cece64f5df3d27dd1551ca4182d450e28"
       },
       {
         "path": "files/fluidd/assets/tr-D9_fZ2RF.js",
@@ -706,8 +783,8 @@
         "sha256": "63e867f4bd4cd89e70c77b297192fbfdfbf0dc45fa3a6664d9a0d88971f80425"
       },
       {
-        "path": "files/fluidd/assets/Tune-dstb9xtH.js",
-        "sha256": "92422af80f6516afff4e09c2edcc076a118aa921b5b3076044cdb9b696538cba"
+        "path": "files/fluidd/assets/Tune-CFXGAe7X.js",
+        "sha256": "2ad87dca615a48bd47792d2a266e0523b842c21d64e030948c1084d627c0e95b"
       },
       {
         "path": "files/fluidd/assets/uk-CWsD8vUw.js",
@@ -776,26 +853,6 @@
       {
         "path": "files/fluidd/assets/zh-TW-DW_TE6w9.js",
         "sha256": "892b131ef6b0661292a33d07daf3237e43178a2c54d39f601123c1c895daa46a"
-      },
-      {
-        "path": "files/fluidd/b3d-afc-lane-toolbar.js",
-        "sha256": "3ba37e697bd6efd7ecabe8eeff052aedaa4122dd310726387887f2de6679e18e"
-      },
-      {
-        "path": "files/fluidd/b3d-afc-spoolman-header.js",
-        "sha256": "554d4a4559a2524f1fa7ce4327aad2df5869aeba63411758fcff41f689a324d9"
-      },
-      {
-        "path": "files/fluidd/b3d-afc-toolmap.js",
-        "sha256": "93e736bbe897a34b897b12ba3c4d5ac478742e6bb800a705f0c0dbb639196899"
-      },
-      {
-        "path": "files/fluidd/b3d-spool-colours.js",
-        "sha256": "2253d5c9d38ff67337ae99f97b67a29e64f3b5625c384f1fe0a43997449dfe0e"
-      },
-      {
-        "path": "files/fluidd/b3d-tool-buttons.js",
-        "sha256": "9a105edca84eb284fc0ce8ec869d8592f40adc68823f1f6fa98ac7113ca3bb74"
       },
       {
         "path": "files/fluidd/config.json",
@@ -927,7 +984,7 @@
       },
       {
         "path": "files/fluidd/index.html",
-        "sha256": "bd4a9ad2c453071a11a396130822f59f37f815d29b42fc9383c07a88c0d4ffb1"
+        "sha256": "6baab2b3cf9bb2618c637cda297754c6cc201f4007a4a7b579fa266fc4334c48"
       },
       {
         "path": "files/fluidd/logo_annex.svg",
@@ -1043,29 +1100,37 @@
       },
       {
         "path": "files/fluidd/sw.js",
-        "sha256": "917eced16a17410035c7dfba780424865292b70fcea16a0d870fe376443c4441"
+        "sha256": "81ab65a88dc3561f899b5e8e950485d1e2094aac9f0c3a5e6cba3605cdc4c3c7"
+      },
+      {
+        "path": "files/ui-modules/fluidd.mjs.tmpl",
+        "sha256": "3a0d53b5913bf8e3b50884b16452731534d743b0fd5e330f7248e32e5a7f18f5"
       }
     ],
     "manifest": {
       "name": "fluidd",
       "title": "Fluidd",
-      "version": "0.2.0",
+      "version": "0.3.0-pre",
       "sw_version": "1.38.1",
       "author": "bespoked",
-      "description": "Swaps SM's outdated Fluidd for the current upstream release. You get input-shaper graphs, integrated config/G-code editors, tool-colour preview, modern mesh viz. Uninstall restores the SM-shipped copy automatically; no nginx config touched.",
+      "min_daemon_version": "0.16.0",
+      "description": "Swaps SM's outdated Fluidd for the current upstream release, built with switchboard so add-ons (UI plugins) can extend it. You get input-shaper graphs, integrated config/G-code editors, tool-colour preview, modern mesh viz. Uninstall restores the SM-shipped copy automatically.",
       "tagline": "Modern Fluidd v1.38.1: replaces the stock SM build.",
       "category": "ui",
       "channel": "stable",
       "printer_specific": true,
       "changelog": "doc/CHANGELOG.md",
       "published_at": "2025-10-12",
-      "updated_at": "2026-11-22",
+      "updated_at": "2026-12-01",
       "source": "https://github.com/Bespok3d/fluidd-plugin",
       "homepage": "https://github.com/Bespok3d/fluidd-plugin",
       "publisher": "PLACEHOLDER",
       "provides": [
         {
           "service": "fluidd-ui"
+        },
+        {
+          "service": "switchboard"
         }
       ],
       "require": [],
@@ -1113,7 +1178,8 @@
         }
       ],
       "permissions": [
-        "nginx.server"
+        "nginx.server",
+        "ui-module"
       ],
       "install": {
         "dirs": [],
@@ -1124,13 +1190,16 @@
           }
         ],
         "patches": [],
-        "templates": [
+        "templates": [],
+        "start": [],
+        "place": [
           {
-            "from": "files/b3d-tool-buttons.js.tmpl",
-            "to": "files/fluidd/b3d-tool-buttons.js"
+            "class": "ui-module",
+            "src": "files/ui-modules/fluidd.mjs.tmpl",
+            "name": "fluidd.mjs",
+            "render": true
           }
-        ],
-        "start": []
+        ]
       },
       "stop": [],
       "endpoints": [
@@ -1142,8 +1211,13 @@
       "conflict_resolutions": [],
       "files": [
         {
-          "path": "files/b3d-tool-buttons.js.tmpl",
-          "sha256": "9a105edca84eb284fc0ce8ec869d8592f40adc68823f1f6fa98ac7113ca3bb74",
+          "path": "files/fluidd/.switchboard-build",
+          "sha256": "c03acbc0f888a45074870fe6309cfd639e6a3a0800855001ff6e40e2177626fd",
+          "mode": "644"
+        },
+        {
+          "path": "files/fluidd/.version",
+          "sha256": "578256a049d37d54955575f7237ba0a038a6d32be00cbba9e23fc4bad4318674",
           "mode": "644"
         },
         {
@@ -1157,13 +1231,18 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/AfcPrintStartDialogTool-BQT3cRm2.js",
-          "sha256": "73f8cf448f4dcb8dcb9ee759b5f0d3831cf8c0782c245c74044fa79d58b9b5cd",
+          "path": "files/fluidd/assets/AfcPrintStartDialogTool-SPj5QavG.js",
+          "sha256": "172f415f161a470c8a58d14a80060bef1c6e49f3d2b3248947f1e7166047ba0d",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/AppBtnCollapseGroup-D3wt7InZ.js",
-          "sha256": "3cb1afddb35e190928d6887de128864460616ee34cfc3c642325db5ffb935e5b",
+          "path": "files/fluidd/assets/AppBtn-1WM5ldbP.js",
+          "sha256": "db95ccdad478abedc569b5384abbb5781ed63069b93b3edf53ffbdee27b8cfa1",
+          "mode": "644"
+        },
+        {
+          "path": "files/fluidd/assets/AppBtnCollapseGroup-DltGo91n.js",
+          "sha256": "a88ca02fce9be799791207340cb04c2e5566f6827021b1c723f1c2da15c3e4a2",
           "mode": "644"
         },
         {
@@ -1177,8 +1256,8 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/AppColorPicker-CzgFGFlL.js",
-          "sha256": "4089d0cd3f51ea0d4105af4090c3caa081eeeabd0c67b508493a0f780fca103e",
+          "path": "files/fluidd/assets/AppColorPicker-BYu4wDbW.js",
+          "sha256": "877e0b4686e140113184ce9f9d893786a9a7bebfab3881352269a6000e67fb51",
           "mode": "644"
         },
         {
@@ -1197,13 +1276,23 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/AppNamedSlider-CmCqChwb.js",
-          "sha256": "1fdbecb391e065aefc56a8fe0dfd19d9ce217829136f72e01b7e992a8f4c4b45",
+          "path": "files/fluidd/assets/AppInlineHelp-BDkI72c1.js",
+          "sha256": "7a5a6368d6961f48ca9f429a7e4ddbd65461a28fc5d3608162f0a3b393777c0a",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/AppSettingsNav-B6exGjxw.js",
-          "sha256": "a36724f34d8016945417bbefd12f693ed45f0cfa33f4ee163319f23ff8429537",
+          "path": "files/fluidd/assets/AppInlineHelp-DWfQuZat.css",
+          "sha256": "bbab3e1c84c11b5c21c4c3bf4523c79d2d8d92afb9616c6ec1926f9a1c488f10",
+          "mode": "644"
+        },
+        {
+          "path": "files/fluidd/assets/AppNamedSlider-jxdpTvDX.js",
+          "sha256": "221f40b3547bba4dcc3b220426eb7501e5a20b093cd071693051f74efa77f28b",
+          "mode": "644"
+        },
+        {
+          "path": "files/fluidd/assets/AppSettingsNav-BzSCYt9m.js",
+          "sha256": "e8357071a113e9e9cab2985203fb17b0e476d2f3db8c1e3a404d190dca698e5b",
           "mode": "644"
         },
         {
@@ -1217,13 +1306,13 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/BeaconCard-BtL_yy-W.js",
-          "sha256": "9b5df77f3eef433d96aedf10bcf006197b0a08759a595f5d0e53e98b84fa2abf",
+          "path": "files/fluidd/assets/BeaconCard-CEcIMqLQ.css",
+          "sha256": "e45f9fb0e9e4fe2b4e6b5c28ce62c93a8223236010577e24621d43df0caeed65",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/BeaconCard-CEcIMqLQ.css",
-          "sha256": "e45f9fb0e9e4fe2b4e6b5c28ce62c93a8223236010577e24621d43df0caeed65",
+          "path": "files/fluidd/assets/BeaconCard-DgwV4XcP.js",
+          "sha256": "1a1f88f7cf0e1c19845272dca8bae77c7726d15d44a1f6a141b0d43be0e22960",
           "mode": "644"
         },
         {
@@ -1242,8 +1331,8 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/Configure-BqVvlyi2.js",
-          "sha256": "ebb1b0a2a1806bb22c2b4c358fddbd76cc32aebf15f577264af5667e01fc28fd",
+          "path": "files/fluidd/assets/Configure-Drxm1asj.js",
+          "sha256": "7a700dba05f87d9a7cc1945cbd0b78a6c36b5d7248eeebee2f8e201f3d04a2cd",
           "mode": "644"
         },
         {
@@ -1252,13 +1341,13 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/Console-HNYRLpLH.js",
-          "sha256": "5027f256203cc582c8248c7c5a6e8afbc52039ce65269b4f42aa05ef7d543d09",
+          "path": "files/fluidd/assets/Console-CD5GiMsX.js",
+          "sha256": "0b89e1476d9c07eb8bb88268188fe8e3b0a351e61d8e2f23db67616e05073046",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/ConsoleCard-kSbAf-JB.js",
-          "sha256": "00589697ef3c24137c39c2269c151854f72507eef0c60a6de31c4ef6c8fce2db",
+          "path": "files/fluidd/assets/ConsoleCard-CeyFMR5G.js",
+          "sha256": "72221bff58b07655ee051ee8b0dfc59dfe28dcb36c8669273902b930b79073df",
           "mode": "644"
         },
         {
@@ -1287,13 +1376,13 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/Dashboard-Bu4hE5X6.js",
-          "sha256": "dd76fcded80337f0d6be8db78af5a54882af0a4f5d34a2b4db18efc7cf949aba",
+          "path": "files/fluidd/assets/Dashboard-C80wTzsj.js",
+          "sha256": "d33bd8ab347127d48a17703118a3930b0bf30f5022f815799fb37c2bbfc20af0",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/Dashboard-CKV2ZgbB.css",
-          "sha256": "c2df4d46157d49fea89b94c6c5751453c76abf7493a5ac3ee3e34a9f13f3bd84",
+          "path": "files/fluidd/assets/Dashboard-rzm0vYsa.css",
+          "sha256": "63fabebe1551d04396d6f58b40705244c66df212c3983d11d9cbb66db6b653c3",
           "mode": "644"
         },
         {
@@ -1312,18 +1401,18 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/Diagnostics-BbM4Re7j.js",
-          "sha256": "2a27db2f9b567f1d790aec7b06892565a50b9b052ef1be179fda95e71d59ed1f",
+          "path": "files/fluidd/assets/Diagnostics-9a7a9hn8.js",
+          "sha256": "637f6b8e59090babd334f64ba95fe60f8cb293600d8944667ef9e32a13c3b973",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/DiskUsageCard-DFzmTL94.js",
-          "sha256": "55b0019ca6a0b7195f1f18ef53c181d90e886b1c2369b0e703a3947fbf46007d",
+          "path": "files/fluidd/assets/DiskUsageCard-D6A3txMh.js",
+          "sha256": "6caae3d4c66f8891471456d993d26358cb5724feeda29f6b9e0503d3964ba699",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/dynamicImports-qNCGxksJ.js",
-          "sha256": "734e303e2d012656d50e25cf2ab7f27bed8895cbe189cf44403937e683d3d359",
+          "path": "files/fluidd/assets/dynamicImports-DCr9GoOf.js",
+          "sha256": "2617a13fda545364e261e23b3f53de255bc54c6e19894aff845ba579ad22db86",
           "mode": "644"
         },
         {
@@ -1332,8 +1421,8 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/en-Bf4yA98I.js",
-          "sha256": "56daaf3aa3ac6549af69e0f4e80b067f0cef3cbd18e4ed438c21017f2dfeed5d",
+          "path": "files/fluidd/assets/en-tFe2J56r.js",
+          "sha256": "a2a17afe46c3230499e88b2fc373b4192884a8241c0af463afd342234c8bcbca",
           "mode": "644"
         },
         {
@@ -1342,8 +1431,13 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/file-data-transfer-BphkXqDT.js",
-          "sha256": "4e1c6045f0d257a787b365dc6d5cbd4bb032ece7318b45635ad391c72e52669f",
+          "path": "files/fluidd/assets/file-data-transfer-BcuT1Pk-.js",
+          "sha256": "35435ed21ba0b081c8ad344593ab748125a2485597e4efb5e3fbfc7d78363972",
+          "mode": "644"
+        },
+        {
+          "path": "files/fluidd/assets/FileSystem-aw4CgqFT.js",
+          "sha256": "9937e10f08f9d3d5999fb5ea7adcde5a2ff93f97fbad1cdfd90946a0eadd4073",
           "mode": "644"
         },
         {
@@ -1352,23 +1446,18 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/FileSystem-gdaQO3e4.js",
-          "sha256": "1ba29c5093c81d768617e268d6ce62b2ed9a5318654e14e80b50efd51d9341a2",
-          "mode": "644"
-        },
-        {
           "path": "files/fluidd/assets/fr-Dm-7EG40.js",
           "sha256": "ea1adcc88960cbce9a21cc8a1c00d4e959a3e08f2d14ce5c86b0633059d35c55",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/FullscreenCamera-CowZ90zr.js",
-          "sha256": "5b47aebb95e821d98d9ab3f1ad5c58ec72255b2cb6d81c48156af9821b8fa04a",
+          "path": "files/fluidd/assets/FullscreenCamera-BVyzWSEJ.js",
+          "sha256": "355062f4ef080000b0f4234b692602a0461c5bd6a970e3c0fff0d96aef856942",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/GcodePreview-DFkzV0iS.js",
-          "sha256": "eadc495de9bdf7d31eb0fab5bd8b71df325767b098337db1e4d492f6ff1ffcd1",
+          "path": "files/fluidd/assets/GcodePreview-B-8qXhmM.js",
+          "sha256": "74591d9bf78dc382d220ddf2f05985b6429426e20ebf4583ef5f73f0006a8750",
           "mode": "644"
         },
         {
@@ -1377,13 +1466,13 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/GcodePreviewCard-BpEcUlUl.js",
-          "sha256": "0d20c9a22bc70a345b6093b67e6be7399d2a02e1fe23f32f4a2e5674a1f17b4a",
+          "path": "files/fluidd/assets/GcodePreviewCard-BQufXIeq.js",
+          "sha256": "68f5c568d2a6d72ea2baf30da0b3e84693870bea130ce66ed8235252c316ac51",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/History-DXuBOM-_.js",
-          "sha256": "c12badf0391aca01fd030c0a94dbcd9ffd9ece653a257f0dd9361af399c09477",
+          "path": "files/fluidd/assets/History-CkLIZFoQ.js",
+          "sha256": "cd3f66bbb5be8e5710fad50a8f51617ed24ce37f0a51e94ef273e7e149d2c1a6",
           "mode": "644"
         },
         {
@@ -1402,8 +1491,8 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/Icons-DelM7gxf.js",
-          "sha256": "fe57349ec9bcd3787b65807745eee25aea5956c776b60c3e1484347efef04038",
+          "path": "files/fluidd/assets/Icons-KOYMaA0l.js",
+          "sha256": "b2d7e373fd2f3a9f865db5e2aa45b6f5217468e043a8a843f3c7703e5f32c1aa",
           "mode": "644"
         },
         {
@@ -1412,13 +1501,13 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/index-B5NJjjpu.js",
-          "sha256": "26aefadf2339256e8147db53f0b4b62336011d8ddb8a765de79d2cc07af00f4d",
+          "path": "files/fluidd/assets/index-C9lAIXLX.js",
+          "sha256": "320461ee4d837b1f52fecca17833497419f4f6b4b095c16b8dc3cf12e000561f",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/index-DW9TONRi.css",
-          "sha256": "d0746c0310806c442e415a91be48f0beebed7cd663afdacb1f72e73788a65718",
+          "path": "files/fluidd/assets/index-CO8hy2aQ.css",
+          "sha256": "e9f71be86b057e6059b1e33c04b15f6643004842ff1907266695de278066d91a",
           "mode": "644"
         },
         {
@@ -1437,13 +1526,13 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/JobHistoryItemStatus-ir4et7pw.js",
-          "sha256": "e3f23fa49ffd16bc1de625131fb6b82c4f2797701f807dbcd269e179692bcd53",
+          "path": "files/fluidd/assets/JobHistoryItemStatus-aAeCb7KG.js",
+          "sha256": "3d371f264278533715b531aa18ffcce302419b342053c17e2254ed1963ec16e1",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/JobQueueCard-CrDSIGmA.js",
-          "sha256": "25dc204cfd2427f81d78a57fe2afced5b569b5df224380549ef70b5c0def0c4a",
+          "path": "files/fluidd/assets/JobQueueCard-W5BjCs1u.js",
+          "sha256": "be93ba3e9209a81b3c83155fb28326d8b1548e084c5c845133cafd32a8182cba",
           "mode": "644"
         },
         {
@@ -1452,8 +1541,8 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/Jobs-BVOXC6aL.js",
-          "sha256": "16878ad140d0db922f9e3198b0e80c1793fc23ae406b3e49515b28f4dcc4d5e7",
+          "path": "files/fluidd/assets/Jobs-B9Py-F5b.js",
+          "sha256": "3cc3c52b85940ee6d9376de0fb153a54839d717d1aef9e11580cea59be20b832",
           "mode": "644"
         },
         {
@@ -1482,8 +1571,8 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/MacroCategorySettings-DEwzuryi.js",
-          "sha256": "4dc9556e2e3e991e8b12871dde4994f8ca84e3458c5f6266c128da2d91d3dab5",
+          "path": "files/fluidd/assets/MacroCategorySettings-DdkAhKjD.js",
+          "sha256": "439abfb564008b0b97f39378996992c4d4a117fb061bee8b549a5ebf1fe63da8",
           "mode": "644"
         },
         {
@@ -1527,8 +1616,8 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/NotFound-_alnQtA2.js",
-          "sha256": "2f5d496a5b99b2d4f63bd5289e1b0c2c243b1cfc82e9ffee7faa490a5c1044c3",
+          "path": "files/fluidd/assets/NotFound-BzcAHvDp.js",
+          "sha256": "57c48c5ef2d25c5064b7b52f9a59134f91c123c719f725e9194dd0c0fe9c027e",
           "mode": "644"
         },
         {
@@ -1942,13 +2031,13 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/Settings-D-7ouhHX.js",
-          "sha256": "862d06bbd764518f0b6c6f3fd6c1b6d0ea3040358c459ec21523279cdadedb1d",
+          "path": "files/fluidd/assets/Settings-DBzJD1xO.css",
+          "sha256": "5d5cfb9d5aaf329f96fc3296666c2a3a223d07daebe21bc9f8fe2196d361b1b6",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/Settings-DBzJD1xO.css",
-          "sha256": "5d5cfb9d5aaf329f96fc3296666c2a3a223d07daebe21bc9f8fe2196d361b1b6",
+          "path": "files/fluidd/assets/Settings-Gs85jRty.js",
+          "sha256": "d1cbe07b7963c0d768071d7f74762f4b7d5b07039438d1b272d0114dc20b5425",
           "mode": "644"
         },
         {
@@ -1972,8 +2061,8 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/socketActions-Bkx2KJOe.js",
-          "sha256": "053ac0290ae21c8d7823774b22d3dd00d11be7dfbcd5caebdfad270c0f128cb7",
+          "path": "files/fluidd/assets/socketActions-_4PXNV_y.js",
+          "sha256": "eb7e43d1c187f898481c1e394faf480f36389ed83ba5c8390b85aea81ab2924a",
           "mode": "644"
         },
         {
@@ -1982,8 +2071,8 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/System-BlvP9rKp.js",
-          "sha256": "0d990bda063d470a38cf46f5bb2727541c2b8fdf5625e6bd792186d2211ed8b7",
+          "path": "files/fluidd/assets/System-RV73T4-5.js",
+          "sha256": "057f45ca102039b4969d991bdef886d7da43c22589fc16d734790d5c7059f429",
           "mode": "644"
         },
         {
@@ -1997,18 +2086,18 @@
           "mode": "644"
         },
         {
+          "path": "files/fluidd/assets/Timelapse-3Db5gCN0.js",
+          "sha256": "f103a7986d748924a63e91725020ac75fe2dad148d719df71b2d011afa421ac9",
+          "mode": "644"
+        },
+        {
           "path": "files/fluidd/assets/Timelapse-C8nYrEGX.css",
           "sha256": "872a101e6836e4168722ac6ec3173d26dbdc9f9d622f2698302ca5eda4f6c66d",
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/Timelapse-DOagNpgZ.js",
-          "sha256": "7e4be61795711138770685f3fa6f0074fffa1ba0cb09f9e0c4199ebe7afc217f",
-          "mode": "644"
-        },
-        {
-          "path": "files/fluidd/assets/TimelapseRenderSettingsDialog-Cps2wzll.js",
-          "sha256": "7b435db31b9e0260bc562900694d249023f4135e5bfce5cbcdced8ab1e6b6b28",
+          "path": "files/fluidd/assets/TimelapseRenderSettingsDialog-qWR8jGjT.js",
+          "sha256": "8987d9cca7f083c29f8741f5b383c20cece64f5df3d27dd1551ca4182d450e28",
           "mode": "644"
         },
         {
@@ -2022,8 +2111,8 @@
           "mode": "644"
         },
         {
-          "path": "files/fluidd/assets/Tune-dstb9xtH.js",
-          "sha256": "92422af80f6516afff4e09c2edcc076a118aa921b5b3076044cdb9b696538cba",
+          "path": "files/fluidd/assets/Tune-CFXGAe7X.js",
+          "sha256": "2ad87dca615a48bd47792d2a266e0523b842c21d64e030948c1084d627c0e95b",
           "mode": "644"
         },
         {
@@ -2109,31 +2198,6 @@
         {
           "path": "files/fluidd/assets/zh-TW-DW_TE6w9.js",
           "sha256": "892b131ef6b0661292a33d07daf3237e43178a2c54d39f601123c1c895daa46a",
-          "mode": "644"
-        },
-        {
-          "path": "files/fluidd/b3d-afc-lane-toolbar.js",
-          "sha256": "3ba37e697bd6efd7ecabe8eeff052aedaa4122dd310726387887f2de6679e18e",
-          "mode": "644"
-        },
-        {
-          "path": "files/fluidd/b3d-afc-spoolman-header.js",
-          "sha256": "554d4a4559a2524f1fa7ce4327aad2df5869aeba63411758fcff41f689a324d9",
-          "mode": "644"
-        },
-        {
-          "path": "files/fluidd/b3d-afc-toolmap.js",
-          "sha256": "93e736bbe897a34b897b12ba3c4d5ac478742e6bb800a705f0c0dbb639196899",
-          "mode": "644"
-        },
-        {
-          "path": "files/fluidd/b3d-spool-colours.js",
-          "sha256": "2253d5c9d38ff67337ae99f97b67a29e64f3b5625c384f1fe0a43997449dfe0e",
-          "mode": "644"
-        },
-        {
-          "path": "files/fluidd/b3d-tool-buttons.js",
-          "sha256": "9a105edca84eb284fc0ce8ec869d8592f40adc68823f1f6fa98ac7113ca3bb74",
           "mode": "644"
         },
         {
@@ -2298,7 +2362,7 @@
         },
         {
           "path": "files/fluidd/index.html",
-          "sha256": "bd4a9ad2c453071a11a396130822f59f37f815d29b42fc9383c07a88c0d4ffb1",
+          "sha256": "6baab2b3cf9bb2618c637cda297754c6cc201f4007a4a7b579fa266fc4334c48",
           "mode": "644"
         },
         {
@@ -2443,12 +2507,17 @@
         },
         {
           "path": "files/fluidd/sw.js",
-          "sha256": "917eced16a17410035c7dfba780424865292b70fcea16a0d870fe376443c4441",
+          "sha256": "81ab65a88dc3561f899b5e8e950485d1e2094aac9f0c3a5e6cba3605cdc4c3c7",
+          "mode": "644"
+        },
+        {
+          "path": "files/ui-modules/fluidd.mjs.tmpl",
+          "sha256": "3a0d53b5913bf8e3b50884b16452731534d743b0fd5e330f7248e32e5a7f18f5",
           "mode": "644"
         }
       ],
       "license": "https://github.com/Bespok3d/fluidd-plugin/blob/dev/fluidd/doc/LICENSE",
-      "attributions": "# Attributions - fluidd\n\n**Plugin author:** the Fluidd project (fluidd-core), packaged by Bespok3d\n\nInstalls the Fluidd web interface.\n\n| Upstream project | Author | Licence | Needed at runtime | Code ships in this package |\n| --- | --- | --- | --- | --- |\n| Fluidd | the Fluidd project (fluidd-core), started by Craig Bassett (cadriel) | GPL-3.0 | yes | yes |\n\nThe released Fluidd web bundle is shipped verbatim inside this plugin (currently v1.38.1). Upstream:\nhttps://github.com/fluidd-core/fluidd\n\nThe U1 packaging approach follows the Extended Firmware overlay `62-app-fluidd` (paxx12), GPL-3.0.\n"
+      "attributions": "# Attributions - fluidd\n\n**Plugin author:** the Fluidd project (fluidd-core), packaged by Bespok3d\n\nInstalls the Fluidd web interface.\n\n| Upstream project | Author | Licence | Needed at runtime | Code ships in this package |\n| --- | --- | --- | --- | --- |\n| Fluidd | the Fluidd project (fluidd-core), started by Craig Bassett (cadriel) | GPL-3.0 | yes | yes |\n| switchboard | unlucio and the Bespok3d contributors | GPL-3.0 | yes | yes |\n\nThe Fluidd release (currently v1.38.1) is built from its source with switchboard added, and that build\nships inside this plugin. Upstream: https://github.com/fluidd-core/fluidd\n\nThe U1 packaging approach follows the Extended Firmware overlay `62-app-fluidd` (paxx12), GPL-3.0.\n"
     }
   }
 }

@@ -160,7 +160,7 @@ runs:
       run: |
         set -euo pipefail
         # dist/ and node_modules/ are gitignored, so a `uses:` checkout of this repo has neither. Build
-        # from source once per run. (Committing dist or publishing to npm would remove this step; deferred.)
+        # from source once per run, so a pinned commit runs that commit's code, not an npm release.
         cd "$B3D_ACTION_PATH"
         npm ci
         npm run build

@@ -67,15 +67,11 @@ You have some config files and want them on your printer as a proper plugin.
 **1. Install the builder** (needs Node.js 20 or newer). In any directory, an empty one is fine:
 
 ```sh
-npm install github:Bespok3d/b3-builder
+npm install -g @bespok3d/builder
 ```
 
-This puts the `b3-builder` command in `./node_modules/.bin`, where `npx b3-builder` finds it. Do
-not use `npm install -g` with the git URL: npm has a long-standing bug where a global install
-from git skips the package's build step and the command never appears. A proper global install
-(`npm install -g @bespok3d/builder`) arrives when the package is published to npm at the public
-release. While the repo is private, both this install and the `npx` form require GitHub access to
-`Bespok3d/b3-builder`.
+This puts the `b3-builder` command on your PATH. To keep it local to one project instead, run
+`npm install @bespok3d/builder` there and call it with `npx b3-builder`.
 
 **2. Lay out the plugin:**
 
@@ -130,8 +126,8 @@ v0.1.4)`). Omit `sw_version` for a plugin that wraps nothing.
 npx b3-builder build --source ./my-macros --out dist --atom-repo you/my-macros
 ```
 
-(For a one-off build you can skip step 1 entirely: `npx github:Bespok3d/b3-builder build ...`
-downloads, builds, and runs the tool in one go.)
+(For a one-off build you can skip step 1 entirely: `npx -p @bespok3d/builder b3-builder build ...`
+downloads and runs the tool in one go.)
 
 `--atom-repo` is your GitHub `owner/repo` slug; the catalog entry's documentation link points at
 it. The result:
