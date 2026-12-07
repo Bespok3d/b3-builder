@@ -21,6 +21,8 @@ const GOLDEN_DIR = join(REPO_DIR, 'test', 'golden')
 // fluidd, an atom repo that registers into someone else's index.
 export const NETWORKING_DIR = join(WORKSPACE_DIR, 'plugins', 'networking')
 export const FLUIDD_DIR = join(WORKSPACE_DIR, 'plugins', 'fluidd-plugin')
+// The fluidd commit the golden was reconciled against; keep it equal to pr-gate.yml's fluidd checkout.
+export const FLUIDD_PIN = '79b8eeb4bc3c7fe0ce35bd395ebc82a6e6ee56fa'
 export const ALL_THE_TAGS_DIR = join(WORKSPACE_DIR, 'plugins', 'all-the-tags')
 // The org's published index, read for the services plugins in OTHER repos provide. A repo only knows
 // what it builds itself, so without this a requirement met elsewhere has no plugin id to resolve to.

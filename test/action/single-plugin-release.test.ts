@@ -18,8 +18,8 @@ describe('single-root-plugin Action release path', () => {
   })
   it('builds only when outputs were not prepared and verifies before publication', () => {
     expect(compositeAction).toContain("if: ${{ inputs.prepared-only != 'true' }}")
-    expect(compositeAction).toContain('dist/action/release-main.js" prepare')
-    expect(compositeAction).toContain('dist/action/release-main.js" publish')
+    expect(compositeAction).toContain('$B3D_BUILDER_DIST/action/release-main.js" prepare')
+    expect(compositeAction).toContain('$B3D_BUILDER_DIST/action/release-main.js" publish')
     expect(compositeAction).not.toContain('--clobber')
   })
   it('keeps Live sub-list registration out of plugin units and candidate releases', () => {

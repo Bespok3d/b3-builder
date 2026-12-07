@@ -17,11 +17,14 @@ name: pr-gate
 #
 # A fork pull request receives an empty secrets context, so no checkout here may ask for a token: one
 # would fail the gate before the contributor's code is read.
+#
+# npm-publish.yml calls this same workflow, so a tagged release publishes only after this gate is green.
 on:
   pull_request:
   push:
     branches: [dev, main]
   workflow_dispatch:
+  workflow_call:
 
 jobs:
   gate:

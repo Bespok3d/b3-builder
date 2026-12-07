@@ -25,7 +25,8 @@
   "files": [
     "dist",
     "action.yml",
-    "README.md"
+    "README.md",
+    "npm-shrinkwrap.json"
   ],
   "publishConfig": {
     "access": "public"

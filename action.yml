@@ -153,17 +153,19 @@ runs:
       if: ${{ inputs.prepared-only != 'true' }}
       uses: crazy-max/ghaction-github-runtime@v4
 
-    - name: Build the b3-builder core
+    - name: Install the b3-builder core
       shell: bash
       env:
         B3D_ACTION_PATH: ${{ github.action_path }}
+        B3D_INSTALL_PREFIX: ${{ runner.temp }}/b3
       run: |
         set -euo pipefail
-        # dist/ and node_modules/ are gitignored, so a `uses:` checkout of this repo has neither. Build
-        # from source once per run, so a pinned commit runs that commit's code, not an npm release.
-        cd "$B3D_ACTION_PATH"
-        npm ci
-        npm run build
+        # dist/ is gitignored, so a `uses:` checkout of this repo has no built core. Install the published
+        # release whose version is the one in this Action's own package.json, so a pinned commit runs the
+        # core released from it without compiling TypeScript on every caller's run.
+        builder_version="$(node -p 'require(process.argv[1]).version' "$B3D_ACTION_PATH/package.json")"
+        npm install --prefix "$B3D_INSTALL_PREFIX" --no-audit --no-fund "@bespok3d/builder@$builder_version"
+        echo "B3D_BUILDER_DIST=$B3D_INSTALL_PREFIX/node_modules/@bespok3d/builder/dist" >> "$GITHUB_ENV"
 
     - name: Resolve the exact release or prepared artifact
       id: context
@@ -171,7 +173,6 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
-        B3D_ACTION_PATH: ${{ github.action_path }}
         B3D_BUILDER_COMMIT: ${{ github.action_ref }}
         B3D_REGISTER_COMMIT: ${{ inputs.register-commit || github.action_ref }}
         B3D_MANIFEST_PATH: ${{ inputs.manifest-path }}
@@ -183,15 +184,14 @@ runs:
         B3D_PUBLISH: ${{ inputs.publish }}
         B3D_PREPARED_RECEIPT: ${{ inputs.prepared-receipt }}
         B3D_SOURCE: ${{ inputs.source }}
-      run: node "$B3D_ACTION_PATH/dist/action/release-context-main.js" plan
+      run: node "$B3D_BUILDER_DIST/action/release-context-main.js" plan
 
     - name: Stage plugin source for exact preparation
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.prepared-only != 'true' && inputs.stage-command == '' }}
       shell: bash
       env:
-        B3D_ACTION_PATH: ${{ github.action_path }}
         B3D_SOURCE: ${{ inputs.source }}
-      run: node "$B3D_ACTION_PATH/dist/action/release-context-main.js" stage-plugin-source
+      run: node "$B3D_BUILDER_DIST/action/release-context-main.js" stage-plugin-source
 
     - name: Stage caller-owned package source
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.prepared-only != 'true' && inputs.stage-command != '' }}
@@ -213,16 +213,13 @@ runs:
     - name: Restore prepared bytes and file modes
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.prepared-only == 'true' }}
       shell: bash
-      env:
-        B3D_ACTION_PATH: ${{ github.action_path }}
-      run: node "$B3D_ACTION_PATH/dist/action/release-context-main.js" restore
+      run: node "$B3D_BUILDER_DIST/action/release-context-main.js" restore
 
     - name: Resolve the selected tag and release kind
       id: selection
       if: ${{ inputs.managed-release != 'true' }}
       shell: bash
       env:
-        B3D_ACTION_PATH: ${{ github.action_path }}
         B3D_ATOM_REPO: ${{ inputs.atom-repo }}
         B3D_UNIT: ${{ inputs.unit }}
         B3D_SOURCE: ${{ inputs.source }}
@@ -241,7 +238,7 @@ runs:
           echo 'release-kind=' >> "$GITHUB_OUTPUT"
           exit 0
         fi
-        selection="$(node "$B3D_ACTION_PATH/dist/action/release-main.js" select)"
+        selection="$(node "$B3D_BUILDER_DIST/action/release-main.js" select)"
         echo "selected-ids=$(printf '%s' "$selection" | sed -n '1p')" >> "$GITHUB_OUTPUT"
         echo "release-kind=$(printf '%s' "$selection" | sed -n '2p')" >> "$GITHUB_OUTPUT"
 
@@ -250,7 +247,6 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
-        B3D_ACTION_PATH: ${{ github.action_path }}
         B3D_ATOM_REPO: ${{ inputs.atom-repo }}
         B3D_UNIT: ${{ inputs.unit }}
         B3D_SOURCE: ${{ inputs.managed-release == 'true' && 'dist/package' || inputs.source }}
@@ -276,13 +272,12 @@ runs:
         set -euo pipefail
         [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ] || { echo "checkout/source commit mismatch" >&2; exit 1; }
         [ -n "$B3D_SELECTED_IDS" ] || { echo "selected-ids must explicitly name units" >&2; exit 1; }
-        node "$B3D_ACTION_PATH/dist/action/release-main.js" prepare
+        node "$B3D_BUILDER_DIST/action/release-main.js" prepare
 
     - name: Build preview packages without publication
       if: ${{ inputs.managed-release != 'true' && inputs.publish == 'false' && inputs.release-tag == '' }}
       shell: bash
       env:
-        B3D_ACTION_PATH: ${{ github.action_path }}
         B3D_ATOM_REPO: ${{ inputs.atom-repo }}
         B3D_UNIT: ${{ inputs.unit }}
         B3D_SOURCE: ${{ inputs.source }}
@@ -293,7 +288,7 @@ runs:
         B3D_PROVIDER_INDEXES: ${{ inputs.provider-indexes }}
         B3D_SKIP_UNCHANGED: ${{ inputs.skip-unchanged }}
         B3D_BAKE: ${{ inputs.bake }}
-      run: node "$B3D_ACTION_PATH/dist/action/release-main.js" preview
+      run: node "$B3D_BUILDER_DIST/action/release-main.js" preview
 
     - name: Test each plugin
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.prepared-only != 'true' || inputs.managed-release != 'true' && inputs.prepared-only != 'true' }}
@@ -328,7 +323,6 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
-        B3D_ACTION_PATH: ${{ github.action_path }}
         B3D_ATOM_REPO: ${{ inputs.atom-repo }}
         B3D_UNIT: ${{ inputs.unit }}
         B3D_SOURCE: ${{ inputs.managed-release == 'true' && 'dist/package' || inputs.source }}
@@ -354,7 +348,7 @@ runs:
         set -euo pipefail
         [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ] || { echo "checkout/source commit mismatch" >&2; exit 1; }
         [ -n "$B3D_SELECTED_IDS" ] || { echo "selected-ids must explicitly name units" >&2; exit 1; }
-        node "$B3D_ACTION_PATH/dist/action/release-main.js" publish
+        node "$B3D_BUILDER_DIST/action/release-main.js" publish
 
     - name: Register this sub-list in the index-of-lists (repo unit)
       if: ${{ inputs.unit == 'repo' && inputs.main-index-token != '' && inputs.list-name != '' && (steps.context.outputs.publish == 'true' || inputs.managed-release != 'true' && inputs.publish == 'true') && (steps.context.outputs.release-kind == 'live' || steps.selection.outputs.release-kind == 'live') }}
@@ -418,10 +412,9 @@ runs:
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.publish == 'false' }}
       shell: bash
       env:
-        B3D_ACTION_PATH: ${{ github.action_path }}
         B3D_ARTIFACT_ID: ${{ steps.prepared-artifact.outputs.artifact-id }}
         B3D_ARTIFACT_DIGEST: ${{ steps.prepared-artifact.outputs.artifact-digest }}
-      run: node "$B3D_ACTION_PATH/dist/action/release-context-main.js" receipt
+      run: node "$B3D_BUILDER_DIST/action/release-context-main.js" receipt
 
     - name: Keep the receipt and annotated-tag message
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.publish == 'false' }}

@@ -266,6 +266,9 @@ manifest (a zip's framing is non-deterministic, so the invariant is content, not
   so a source change there (a version bump, an edited payload) turns it red. That is real information: the
   build output moved. Reconciling it against the frozen golden is a maintainer decision, never a quiet
   fixture edit. It also means a fresh standalone clone with no sibling plugins cannot run this rail.
+  The fluidd case is the exception: it builds the pinned commit (`FLUIDD_PIN` in `test/harness.ts`, equal
+  to `pr-gate.yml`'s fluidd checkout) read out of the sibling clone's object store (`test/pinned-tree.ts`),
+  so a local branch there cannot move it; a clone missing that commit fails the case with a fetch hint.
 - The rail is part of the must-pass gate in `scripts/check.sh`, not a reported-only status.
 - Do NOT make the rail pass by weakening the comparison or by faking output. Byte-equivalence is measured
   against the real legacy output; that is the whole point.

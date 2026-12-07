@@ -6,8 +6,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { publisherRequest, runPipeline } from '../src/core/index.js'
 import type { JsonObject } from '../src/core/index.js'
-import { ALL_THE_TAGS_DIR, FLUIDD_DIR, NETWORKING_DIR, ORG_INDEX_FILE, describePackages, goldenPath, loadGoldenPackages, loadJson, sortAtomsByName, withoutAssemblyStamp } from './harness.js'
+import { ALL_THE_TAGS_DIR, FLUIDD_DIR, FLUIDD_PIN, NETWORKING_DIR, ORG_INDEX_FILE, describePackages, goldenPath, loadGoldenPackages, loadJson, sortAtomsByName, withoutAssemblyStamp } from './harness.js'
 import { subListWithoutBuildFingerprints, withoutBuildFingerprints } from './harness-fingerprint.js'
+import { extractPinnedTree } from './pinned-tree.js'
 
 // The golden-equivalence rail for the PUBLISHER core: build a single plugin dir and a repo of plugin
 // dirs via the clean pipeline (publisher/org identity passed in), and assert each reproduces the
@@ -206,11 +207,12 @@ describe('publisher equivalence rail', () => {
   // shape end to end. `fluidd-bleeding-edge` is caller curation, not a variant the tool knows about: it
   // carries a manifest but its payload is local-only and gitignored, so the legacy CI never packed it
   // and the migrated release.yml passes it as exclude-dirs. Excluding it here is what that caller does.
+  // It builds FLUIDD_PIN read from the sibling clone, never its checked-out branch (see pinned-tree.ts).
   it('the fluidd atom repo: its .b3 and atom reproduce the golden, no sub-list', async () => {
     const outputDir = mkdtempSync(join(tmpdir(), 'b3-fluidd-'))
     const artifacts = await runPipeline({
       unit: 'repo',
-      sourceDir: FLUIDD_DIR,
+      sourceDir: extractPinnedTree(FLUIDD_DIR, FLUIDD_PIN),
       outputDir,
       identity: { atomRepo: 'Bespok3d/fluidd-plugin' },
       exclude: ['fluidd-bleeding-edge'],

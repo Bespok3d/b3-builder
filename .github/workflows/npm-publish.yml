@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: npm-publish
+
+# A pushed version tag publishes @bespok3d/builder to npm after the repo gate passes. npm trusted
+# publishing authenticates this run through GitHub's OIDC token, so no npm token is stored anywhere:
+# the package's trusted publisher on npmjs.com names this repo and this workflow file. setup-node gets
+# no registry-url: npm already publishes to registry.npmjs.org, and without the token .npmrc that option
+# writes, OIDC stays the only way this run can authenticate.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    uses: ./.github/workflows/pr-gate.yml
+
+  publish:
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # A Staging version (one carrying -pre) goes to the next dist-tag, so `npm install` keeps
+      # resolving to the newest Live release.
+      - name: Publish to npm
+        run: |
+          set -euo pipefail
+          package_version="$(node -p 'require("./package.json").version')"
+          if [ "v$package_version" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME does not match package.json version $package_version" >&2
+            exit 1
+          fi
+          case "$package_version" in
+            *-pre*) dist_tag=next ;;
+            *) dist_tag=latest ;;
+          esac
+          npm publish --access public --tag "$dist_tag"
