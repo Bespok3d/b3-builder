@@ -12,6 +12,8 @@ Typical contents:
   nothing beyond the standard library and what Klipper or Moonraker already provides**. If it needs
   a third-party package, you have a Python plugin: see [python.md](python.md).
 - A web page or static assets served under a `web-location`.
+- A module for the printer's web interface, placed as a `ui-module` (see
+  [the manifest](../anatomy-of-the-manifest.md)).
 
 ## A worked example
 

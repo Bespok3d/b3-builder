@@ -221,10 +221,14 @@ place a user sees the shape of what you are about to do to their printer.
 | `system-bin` | An executable your plugin runs |
 | `web-location` | A web server location block |
 | `kernel-module` | A `.ko` kernel module |
+| `ui-module` | A JavaScript module the printer's web interface loads. Name it `<your plugin id>.mjs` and list `ui-module` in `permissions`; a printer whose adapter cannot host one refuses the plugin |
 
 Each entry takes `src` (the path inside your plugin), an optional `name` (the filename to use at the
 destination, when it should differ from the source), and `render: true` when the source is a
 `.tmpl`.
+
+Two plugins may not place a file of the same class under the same name: the printer refuses the
+second one.
 
 The printer's adapter maps each class to a real path on that printer. That is why the same plugin
 installs on a printer you have never tested against.
