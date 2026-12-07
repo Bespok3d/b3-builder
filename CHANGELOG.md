@@ -4,6 +4,20 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ---
 
+## 0.1.1
+
+### A security fix in the zip library
+
+The library that reads and writes package zips had known security holes. The builder now uses its
+fixed version.
+
+### The GitHub Action runs on Node 26
+
+The Action now sets up Node 26 by default, on the newest GitHub Actions. A workflow that sets
+`node-version` keeps its own choice.
+
+---
+
 ## 0.1.0
 
 The builder is now on npm: `npm install -g @bespok3d/builder`.
