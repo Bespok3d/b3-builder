@@ -6,6 +6,12 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ## 0.1.4
 
+### The manifest guide covers who a service runs as
+
+The manifest guide now explains `runas` on a service: the kinds of user a service can ask for
+instead of root, where such a service can write, and the Bespok3d version the printer needs for
+it.
+
 ### The adapter guide shows the current discovery rules
 
 The adapter guide's example and its `discovery` line now use the rules the app reads: text to find

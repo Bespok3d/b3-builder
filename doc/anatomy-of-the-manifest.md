@@ -246,10 +246,72 @@ installs on a printer you have never tested against.
 | Key | What it does |
 | --- | --- |
 | `restart` | Which services to restart after placing. Every Klipper printer has `klipper`, `moonraker` and `web`; a printer's adapter can add names of its own, which its own docs list |
-| `service` | A long-running program of yours: `{ name, command, args, env, ports, autostart, venv }`. The daemon writes the startup script |
+| `service` | A long-running program of yours: `{ name, command, args, env, ports, autostart, venv, runas }`. The daemon writes the startup script. `runas` says who it runs as: see [Who your service runs as](#who-your-service-runs-as) |
 | `kmodule` | A kernel module to load: `{ name, module, device_nodes, autoload }`. Loaded before your services start |
 | `data` | Directories your plugin needs to write to. They survive an uninstall so a user does not lose their data |
 | `instrument` | A patch against a file you do not own, applied as a diff. Use it only when there is no other way, and read the note below |
+
+### Who your service runs as
+
+A service runs as root unless it says otherwise. Root can do anything to the printer, so a service
+that does not need it should ask for less with `runas`:
+
+```json
+"service": [
+  { "name": "my-agent", "command": "$PLUGIN_VENV/bin/python3", "args": ["-m", "my_agent"], "runas": "klipper" }
+]
+```
+
+`runas` names a **kind of user**, never a real user name. Each printer has its own users, and the
+printer's adapter picks the real one for each kind.
+
+| `runas` | Who that is |
+| --- | --- |
+| `root` | Root. The same as leaving `runas` out |
+| `klipper` | The user that runs Klipper |
+| `default` | The printer's usual user for plugins. Today the same user as `klipper` |
+| `web` | The user that runs the printer's web server |
+| `service` | The printer's account for system services |
+| `unprivileged`, `guest`, `nobody` | A user with no rights of its own |
+
+What changes when your service is not root:
+
+- **It writes only where that user may.** Your plugin's files and its `data` folders belong to the
+  Klipper user, so only `klipper` and `default` can write there. Under any other kind your service
+  can read your files but write none of them.
+- **Write to a `data` folder.** Each name in `data` becomes the folder `$BESPOK3D/var/lib/<name>`,
+  given to the Klipper user, and it outlives updates. Your plugin's top folder and the folders that
+  lead to its startup script stay root's, so writing there fails.
+- **No port below 1024.** Only root may listen there.
+- **Do not rely on `HOME`.** On some printers it still points at root's home folder. Pass the
+  folders your service needs as arguments instead.
+- **The log and pid files are handled for you.** The printer makes them writable by your user.
+
+Each printer offers only the kinds its adapter knows; the Snapmaker U1 offers all of them. A printer
+that cannot run your service as the kind you named refuses the plugin before anything is placed,
+and tells the user an adapter update may add it. An older printer that does not know `runas` would
+run your service as root without a word, so set `min_daemon_version` to `0.16.0` or later.
+
+A full example, a service that keeps its state in a `data` folder:
+
+```json
+"min_daemon_version": "0.16.0",
+"install": {
+  "data": ["my-agent"],
+  "service": [
+    {
+      "name": "my-agent",
+      "command": "$BESPOK3D_PLUGINS/my-agent/files/bin/start.sh",
+      "args": ["$BESPOK3D/var/lib/my-agent"],
+      "autostart": true,
+      "runas": "klipper"
+    }
+  ]
+}
+```
+
+The service starts as the Klipper user, finds its state folder in its first argument, and writes
+only there.
 
 ### Patching something you do not own
 
