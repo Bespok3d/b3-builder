@@ -280,13 +280,24 @@ What changes when your service is not root:
   Klipper user, so only `klipper` and `default` can write there. Under any other kind your service
   can read your files but write none of them.
 - **Write to a `data` folder.** Each name in `data` becomes the folder `$BESPOK3D/var/lib/<name>`,
-  given to the Klipper user, and it outlives updates. Your plugin's top folder and the folders that
-  lead to its startup script stay root's, and so do the records the daemon keeps there (your
-  `manifest.json`, the saved settings, the saved copies of patched files), so writing there fails.
+  and it outlives updates. A folder named like one of your non-root services (`"data": ["my-agent"]`
+  for the service `my-agent`) is that service's own: it goes to the user that service runs as, so
+  it works under every kind. Any other `data` folder follows your plugin's files. Your plugin's top
+  folder and the folders that lead to its startup script stay root's, and so do the records the
+  daemon keeps there (your `manifest.json`, the saved settings, the saved copies of patched files),
+  so writing there fails. A `data` name must be one plain folder name, and `daemon` is taken.
 - **Keep root and non-root parts in separate plugins.** If root runs anything from your plugin (a
-  service as root, a kernel module, a `start` or `stop` command, a link into a system folder such as
-  a udev rule, a `system-bin` program), every file of the plugin and its `data` folders stay root's,
-  so a non-root service in the same plugin cannot write its data. Ship that service as a plugin of its own.
+  service as root, a kernel module, a `start` or `stop` command, a `system-bin` program, a
+  `kernel-module` or `web-location` file, or a link that lands where root reads), every file of the
+  plugin and its shared `data` folders stay root's. A service's own `data` folder still goes to its
+  user, unless a root service or a `start` command of the plugin names it. Ship the non-root part as
+  a plugin of its own when it needs to write anywhere else.
+- **Where root reads, for a link.** A system folder (`/etc`, `/usr`, `/bin`, `/sbin`, `/lib`,
+  `/lib64`, `/boot`, `/root`, `/var/spool/cron`), an `init.d` folder anywhere, the Bespok3d folders
+  root runs or reads (`$BESPOK3D/etc`, `bin`, `sbin`, `lib`, `venv`, `venv-plugins`,
+  `var/lib/daemon`, `auth`, `run`, `var/db`, `var/active-watch`), or a folder above any of them. A
+  link with a `..` step counts too, because a link on the printer can carry it anywhere, and so does
+  a target that is not a full path.
 - **No port below 1024.** Only root may listen there.
 - **`HOME` is your user's home folder.** The printer sets `HOME`, `USER` and `LOGNAME` for the
   user your service runs as. That folder may not be writable (`nobody` has none), so write to a

@@ -14,6 +14,13 @@ it. It also says to ship a root part and a non-root part as separate plugins, be
 runs anything from stays root's whole. A service that is not root gets its own user's home folder
 in `HOME`.
 
+### The manifest guide says which data folders a non-root service owns
+
+A `data` folder named like one of your non-root services now belongs to that service's user, even
+in a plugin root runs something from. The guide also lists where a link counts as read by root (a
+`..` step included), adds `kernel-module` and `web-location` files to what keeps a plugin root's,
+and says the `data` name `daemon` is taken.
+
 ### The guides no longer list service keys that do nothing
 
 The manifest guide's service keys and the Python guide's example no longer show `venv`, `env` and
