@@ -177,6 +177,7 @@ Other keys on a config entry:
 | --- | --- |
 | `options` | The choices, for `select` |
 | `default` | Pre-filled value |
+| `defaultFrom` | `"printer-name"` pre-fills a text field with the name the user gave the printer in the app (for example `Workshop U1`). The user can still change it. With no `scope` written, the field is kept per printer. Keep a `default` as well: an app older than 0.7.8 shows that one instead. The name arrives as the user typed it, so a plugin that needs a narrower form (lowercase, no spaces) converts it itself |
 | `placeholder` | Greyed-out example text |
 | `hint` | A line of help under the field |
 | `required` | Whether the user must fill it |
