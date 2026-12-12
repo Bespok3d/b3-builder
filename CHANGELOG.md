@@ -12,6 +12,18 @@ The manifest guide now explains `runas` on a service: the kinds of user a servic
 instead of root, where such a service can write, and the Bespok3d version the printer needs for
 it.
 
+### The build refuses an adapter the app would refuse
+
+The build now checks an adapter with the same rules the app uses when it loads one: the client
+bundle, the discovery rules and the `adapter` description of the printer. An
+adapter that fails them stops the build with the reason, instead of being signed and then refused
+by the app.
+
+### The adapter guide's example is complete
+
+The adapter guide's example now carries every field the app needs, including the `adapter`
+description, so an adapter started from a copy of it builds and loads.
+
 ### The adapter guide shows the current discovery rules
 
 The adapter guide's example and its `discovery` line now use the rules the app reads: text to find

@@ -39,6 +39,7 @@
     "check": "bash scripts/check.sh"
   },
   "dependencies": {
+    "@bespok3d/contract": "0.1.7",
     "adm-zip": "0.6.1",
     "openpgp": "6.3.1"
   },
