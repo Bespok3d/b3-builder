@@ -3,12 +3,12 @@
 import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
 import { publisherRequest, runPipeline } from '../src/core/index.js'
 import type { JsonObject } from '../src/core/index.js'
-import { ALL_THE_TAGS_DIR, FLUIDD_DIR, FLUIDD_PIN, NETWORKING_DIR, ORG_INDEX_FILE, describePackages, goldenPath, loadGoldenPackages, loadJson, sortAtomsByName, withoutAssemblyStamp } from './harness.js'
+import { ALL_THE_TAGS_SOURCE, FLUIDD_SOURCE, NETWORKING_SOURCE, ORG_INDEX_FILE, describePackages, goldenPath, loadGoldenPackages, loadJson, sortAtomsByName, withoutAssemblyStamp } from './harness.js'
 import { subListWithoutBuildFingerprints, withoutBuildFingerprints } from './harness-fingerprint.js'
-import { extractPinnedTree } from './pinned-tree.js'
+import { extractPinnedTree, removePinnedTree } from './pinned-tree.js'
 
 // The golden-equivalence rail for the PUBLISHER core: build a single plugin dir and a repo of plugin
 // dirs via the clean pipeline (publisher/org identity passed in), and assert each reproduces the
@@ -75,6 +75,13 @@ import { extractPinnedTree } from './pinned-tree.js'
 // atoms and their networking sub-list entries, copied unchanged from each source manifest. tun-module
 // declares none and did not move; no package, payload hash or other key moved.
 
+// Each tree is extracted once, at the commit its golden pins, never read from the owner's checkout.
+const NETWORKING_TREE = extractPinnedTree(NETWORKING_SOURCE.repoDir, NETWORKING_SOURCE.commit)
+const ALL_THE_TAGS_TREE = extractPinnedTree(ALL_THE_TAGS_SOURCE.repoDir, ALL_THE_TAGS_SOURCE.commit)
+const FLUIDD_TREE = extractPinnedTree(FLUIDD_SOURCE.repoDir, FLUIDD_SOURCE.commit)
+
+afterAll(() => [NETWORKING_TREE, ALL_THE_TAGS_TREE, FLUIDD_TREE].forEach(removePinnedTree))
+
 const NETWORKING_IDENTITY = {
   atomRepo: 'Bespok3d/networking',
   listName: 'Bespok3d Networking',
@@ -96,7 +103,7 @@ function packageFilenameOf(pluginDir: string): string {
 describe('publisher equivalence rail', () => {
   it('one plugin dir: the .b3 and atom reproduce the golden, no sub-list', async () => {
     const outputDir = mkdtempSync(join(tmpdir(), 'b3-plugin-'))
-    const zerotierDir = join(NETWORKING_DIR, 'zerotier')
+    const zerotierDir = join(NETWORKING_TREE, 'zerotier')
     const artifacts = await runPipeline({
       unit: 'plugin',
       sourceDir: zerotierDir,
@@ -114,7 +121,7 @@ describe('publisher equivalence rail', () => {
     const outputDir = mkdtempSync(join(tmpdir(), 'b3-repo-'))
     const artifacts = await runPipeline({
       unit: 'repo',
-      sourceDir: NETWORKING_DIR,
+      sourceDir: NETWORKING_TREE,
       outputDir,
       identity: NETWORKING_IDENTITY,
     })
@@ -181,7 +188,7 @@ describe('publisher equivalence rail', () => {
     const outputDir = mkdtempSync(join(tmpdir(), 'b3-collections-'))
     const artifacts = await runPipeline({
       unit: 'repo',
-      sourceDir: ALL_THE_TAGS_DIR,
+      sourceDir: ALL_THE_TAGS_TREE,
       outputDir,
       identity: { atomRepo: 'Bespok3d/material-tags', listName: 'Material Tags', listPublisher: 'PLACEHOLDER' },
       providerSources: [ORG_INDEX_FILE],
@@ -201,7 +208,7 @@ describe('publisher equivalence rail', () => {
     const outputDir = mkdtempSync(join(tmpdir(), 'b3-atoms-only-'))
     const artifacts = await runPipeline({
       unit: 'repo',
-      sourceDir: NETWORKING_DIR,
+      sourceDir: NETWORKING_TREE,
       outputDir,
       identity: { atomRepo: NETWORKING_IDENTITY.atomRepo },
     })
@@ -215,12 +222,11 @@ describe('publisher equivalence rail', () => {
   // shape end to end. `fluidd-bleeding-edge` is caller curation, not a variant the tool knows about: it
   // carries a manifest but its payload is local-only and gitignored, so the legacy CI never packed it
   // and the migrated release.yml passes it as exclude-dirs. Excluding it here is what that caller does.
-  // It builds FLUIDD_PIN read from the sibling clone, never its checked-out branch (see pinned-tree.ts).
   it('the fluidd atom repo: its .b3 and atom reproduce the golden, no sub-list', async () => {
     const outputDir = mkdtempSync(join(tmpdir(), 'b3-fluidd-'))
     const artifacts = await runPipeline({
       unit: 'repo',
-      sourceDir: extractPinnedTree(FLUIDD_DIR, FLUIDD_PIN),
+      sourceDir: FLUIDD_TREE,
       outputDir,
       identity: { atomRepo: 'Bespok3d/fluidd-plugin' },
       exclude: ['fluidd-bleeding-edge'],

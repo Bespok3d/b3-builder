@@ -262,13 +262,15 @@ manifest (a zip's framing is non-deterministic, so the invariant is content, not
   it and any builder release moves it, so a frozen fixture cannot carry it: `test/harness-fingerprint.ts`
   drops that one field on the candidate side, exactly like `assembled_at`, and nothing else.
   `test/package-fingerprint.test.ts` pins the value directly. Do not widen that exclusion past this field.
-- **The rail builds from the LIVE sibling plugin trees** (`../plugins/networking`, `../plugins/fluidd-plugin`),
-  so a source change there (a version bump, an edited payload) turns it red. That is real information: the
-  build output moved. Reconciling it against the frozen golden is a maintainer decision, never a quiet
-  fixture edit. It also means a fresh standalone clone with no sibling plugins cannot run this rail.
-  The fluidd case is the exception: it builds the pinned commit (`FLUIDD_PIN` in `test/harness.ts`, equal
-  to `pr-gate.yml`'s fluidd checkout) read out of the sibling clone's object store (`test/pinned-tree.ts`),
-  so a local branch there cannot move it; a clone missing that commit fails the case with a fetch hint.
+- **The rail builds each sibling plugin repo at a pinned commit** (`PINNED_SOURCES` in `test/harness.ts`:
+  networking, all-the-tags, fluidd), read out of the sibling clone's object store (`test/pinned-tree.ts`),
+  so a local branch there cannot move it; a clone missing the commit fails with a fetch hint.
+  `test/pinned-sources.test.ts` fails when a pin differs from `pr-gate.yml`'s checkout of that repo, so
+  move both together. Baked payloads are never committed, so the clone's own bake (CI's bake step, or the
+  owner's) is laid over the extracted tree; a bake made at another commit turns the rail red on a payload
+  hash, so re-bake at the pin. Moving a pin that changes the build output is a maintainer decision,
+  reconciled against the frozen golden, never a quiet fixture edit. A fresh standalone clone with no
+  sibling plugins cannot run this rail.
 - The rail is part of the must-pass gate in `scripts/check.sh`, not a reported-only status.
 - Do NOT make the rail pass by weakening the comparison or by faking output. Byte-equivalence is measured
   against the real legacy output; that is the whole point.

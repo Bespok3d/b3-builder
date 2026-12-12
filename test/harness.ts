@@ -17,13 +17,26 @@ const REPO_DIR = dirname(HERE)
 const WORKSPACE_DIR = dirname(REPO_DIR)
 const GOLDEN_DIR = join(REPO_DIR, 'test', 'golden')
 
-// The two source repos the rail builds: networking, a repo that publishes its own sub-list, and
-// fluidd, an atom repo that registers into someone else's index.
-export const NETWORKING_DIR = join(WORKSPACE_DIR, 'plugins', 'networking')
-export const FLUIDD_DIR = join(WORKSPACE_DIR, 'plugins', 'fluidd-plugin')
-// The fluidd commit the golden was reconciled against; keep it equal to pr-gate.yml's fluidd checkout.
-export const FLUIDD_PIN = '79b8eeb4bc3c7fe0ce35bd395ebc82a6e6ee56fa'
-export const ALL_THE_TAGS_DIR = join(WORKSPACE_DIR, 'plugins', 'all-the-tags')
+// A plugin repo the rail builds, read at the commit its golden was reconciled against (see
+// pinned-tree.ts). `checkoutPath` is where pr-gate.yml checks that same commit out, relative to the
+// workspace; pinned-sources.test.ts fails when the two drift apart.
+export interface PinnedSource {
+  repoDir: string
+  commit: string
+  checkoutPath: string
+}
+
+function pinnedSource(checkoutPath: string, commit: string): PinnedSource {
+  return { repoDir: join(WORKSPACE_DIR, checkoutPath), commit, checkoutPath }
+}
+
+// The source repos the rail builds: networking, a repo that publishes its own sub-list; all-the-tags,
+// the one repo that publishes a collection; and fluidd, an atom repo that registers into someone
+// else's index.
+export const NETWORKING_SOURCE = pinnedSource('plugins/networking', '05a93bb30fffa5c2211d57f5b77bb1abdaa352fc')
+export const ALL_THE_TAGS_SOURCE = pinnedSource('plugins/all-the-tags', 'ac179ae7be01401e273af0da25d6e40a7661fb25')
+export const FLUIDD_SOURCE = pinnedSource('plugins/fluidd-plugin', '79b8eeb4bc3c7fe0ce35bd395ebc82a6e6ee56fa')
+export const PINNED_SOURCES: PinnedSource[] = [NETWORKING_SOURCE, ALL_THE_TAGS_SOURCE, FLUIDD_SOURCE]
 // The org's published index, read for the services plugins in OTHER repos provide. A repo only knows
 // what it builds itself, so without this a requirement met elsewhere has no plugin id to resolve to.
 export const ORG_INDEX_FILE = join(WORKSPACE_DIR, 'main-index', 'index.json')
