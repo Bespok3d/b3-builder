@@ -32,7 +32,7 @@ export function stepInputs(step: WorkflowStep, values: EventValues): Record<stri
 }
 export function runs(step: WorkflowStep, values: EventValues): boolean { return step.if === undefined || Boolean(expression(step.if, values)) }
 export function git(root: string, args: string[]): string { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim() }
-export function consumerCheckout(repo: string, version = '1.0.0-pre'): { root: string; name: string; tag: string; commit: string; version: string } {
+export function consumerCheckout(repo: string, version = '1.0.0-pre'): { root: string; name: string; tag: string; commit: string; version: string; source: ConsumerFixture } {
   const family = repo === 'daemon' ? 'daemon' : 'adapter'
   const fixture = repo.startsWith('plugins/') ? pluginCheckout(repo) : consumerFixture(family)
   const manifest = readFileSync(join(fixture.root, fixture.manifest), 'utf8').replaceAll('1.0.0-pre', version)
@@ -44,7 +44,7 @@ export function consumerCheckout(repo: string, version = '1.0.0-pre'): { root: s
   git(fixture.root, ['add', '.'])
   git(fixture.root, ['commit', '-qm', 'candidate source'])
   const prefix = repo.startsWith('plugins/') ? `plugin-${fixture.name}` : TAG_PREFIX[family]
-  return { root: fixture.root, name: fixture.name, tag: `${prefix}-v${version}`, version, commit: git(fixture.root, ['rev-parse', 'HEAD']) }
+  return { root: fixture.root, name: fixture.name, tag: `${prefix}-v${version}`, version, commit: git(fixture.root, ['rev-parse', 'HEAD']), source: fixture }
 }
 function pluginCheckout(repo: string): ConsumerFixture {
   const root = mkdtempSync(join(tmpdir(), 'plugin-event-'))
@@ -54,8 +54,7 @@ function pluginCheckout(repo: string): ConsumerFixture {
     fixtureFile(root, 'unrelated/manifest.json', JSON.stringify({ name: 'unrelated', version: '4.0.0', publisher: 'PLACEHOLDER' }))
     fixtureFile(root, 'unrelated/files/payload', 'unrelated source')
   }
-  fixtureFile(root, 'scripts/tag_version_guard.sh', consumerSource(`${repo}/scripts/tag_version_guard.sh`).toString())
-  return { root, name: 'selected', manifest: 'selected/manifest.json' }
+  return { root, name: 'selected', manifest: 'selected/manifest.json', payload: {} }
 }
 export function eventEnvironment(repo: string, fixture: ReturnType<typeof consumerCheckout>, values: EventValues, ghPath?: string): NodeJS.ProcessEnv {
   const action = releaseSteps(repo).find((entry) => entry.id === 'release')!

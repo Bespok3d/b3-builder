@@ -11,7 +11,7 @@ import { prepareEvidence, verifyEvidence } from '../../src/action/release-eviden
 import { verifyApprovedPreparedRun } from '../../src/action/verify-approved-prepared-run.js'
 import { publishUnits } from '../../src/action/publish-units.js'
 import { FixtureHost } from './release-fixtures.js'
-import { fixtureFile } from './consumer-rehearsal-fixtures.js'
+import { stageConsumer } from './consumer-rehearsal-fixtures.js'
 import { consumerCheckout, contextCli, eventEnvironment, git, mockGithub } from './release-event-fixtures.js'
 import type { PreparedReceipt } from '../../src/action/prepared-receipt.js'
 import type { BuildRequest } from '../../src/core/types.js'
@@ -24,10 +24,9 @@ function preparationMetadata(receipt: PreparedReceipt) {
   return { [`repos/${receipt.repository}/actions/runs/${receipt.runId}/attempts/${receipt.runAttempt}`]: run, [`repos/${receipt.repository}/actions/artifacts/${receipt.artifactId}`]: artifact }
 }
 
-function stageSource(repo: string, root: string, env: NodeJS.ProcessEnv): void {
-  if (repo.startsWith('plugins/')) contextCli(root, 'stage-plugin-source', env)
-  else execFileSync('sh', ['scripts/stage-package.sh'], { cwd: root })
-  if (repo === 'daemon') fixtureFile(root, 'dist/package/bespok3d-daemon/files/wheels/fixture.whl', 'baked fixture dependency')
+function stageSource(repo: string, checkout: ReturnType<typeof consumerCheckout>, env: NodeJS.ProcessEnv): void {
+  if (repo.startsWith('plugins/')) contextCli(checkout.root, 'stage-plugin-source', env)
+  else stageConsumer(checkout.source)
 }
 
 it.each(scenarios)('$repo $kind prepares, receipts and publishes only the exact archived package', async ({ repo, kind, version }) => {
@@ -35,7 +34,7 @@ it.each(scenarios)('$repo $kind prepares, receipts and publishes only the exact 
   const values = { inputs: { 'prospective-tag': fixture.tag, 'selected-ids': fixture.name, 'expected-source-sha': fixture.commit, 'release-kind': kind, publish: false }, github: { event_name: 'workflow_dispatch', ref_type: 'branch', ref_name: 'candidate', repository: 'fixture/consumer' }, steps: {} }
   const env = eventEnvironment(repo, fixture, values)
   expect(contextCli(fixture.root, 'plan', env)).toMatchObject({ 'selected-ids': fixture.name, 'prepared-only': 'false' })
-  stageSource(repo, fixture.root, env)
+  stageSource(repo, fixture, env)
   if (repo === 'plugins/spoolman-klipper-helper') expect(readdirSync(join(fixture.root, 'dist/package'))).toEqual(['selected'])
   const { privateKey } = await generateKey({ type: 'ecc', userIDs: [{ name: 'fixture' }], format: 'armored' })
   const request: BuildRequest = { unit: 'repo', sourceDir: join(fixture.root, 'dist/package'), outputDir: join(fixture.root, 'dist'), identity: { atomRepo: 'fixture/consumer' }, signingKey: privateKey, selectedIds: [fixture.name], releaseKind: kind }
@@ -74,7 +73,7 @@ it('an ordinary version tag builds and publishes its selected package without a 
   git(fixture.root, ['tag', '-a', fixture.tag, '-m', 'ordinary version tag'])
   const push = eventEnvironment('plugins/networking', fixture, { inputs: {}, github: { event_name: 'push', ref_type: 'tag', ref_name: fixture.tag, repository: 'fixture/consumer' }, steps: {} })
   expect(contextCli(fixture.root, 'plan', push)).toMatchObject({ publish: 'true', 'prepared-only': 'false', 'selected-ids': fixture.name })
-  stageSource('plugins/networking', fixture.root, push)
+  stageSource('plugins/networking', fixture, push)
   const { privateKey } = await generateKey({ type: 'ecc', userIDs: [{ name: 'fixture' }], format: 'armored' })
   const request: BuildRequest = { unit: 'repo', sourceDir: join(fixture.root, 'dist/package'), outputDir: join(fixture.root, 'dist'), identity: { atomRepo: 'fixture/consumer' }, signingKey: privateKey, selectedIds: [fixture.name], releaseKind: 'live' }
   const built = await runPipeline(request)

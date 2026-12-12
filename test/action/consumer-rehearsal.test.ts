@@ -12,16 +12,14 @@ import { verifyPackage } from '../../src/action/verify-package.js'
 import { prepareEvidence, verifyEvidence } from '../../src/action/release-evidence.js'
 import { publishUnits } from '../../src/action/publish-units.js'
 import { FixtureHost } from './release-fixtures.js'
-import { consumerFixture, guardConsumer, stageConsumer } from './consumer-rehearsal-fixtures.js'
+import { consumerFixture, stageConsumer } from './consumer-rehearsal-fixtures.js'
 import type { BuildRequest } from '../../src/core/types.js'
 
 const identity = { sourceCommit: '1'.repeat(40), builderCommit: '2'.repeat(40), registerCommit: '3'.repeat(40), requireSignature: true }
-it.each(['daemon', 'adapter'] as const)('rehearses real %s guard and staging through draft, prerelease and exact Live promotion', async (family) => {
+it.each(['daemon', 'adapter'] as const)('rehearses a staged %s package through draft, prerelease and exact Live promotion', async (family) => {
   const fixture = consumerFixture(family)
   const { privateKey } = await generateKey({ type: 'ecc', userIDs: [{ name: 'fixture' }], format: 'armored' })
-  guardConsumer(fixture.root, family, '1.0.0-pre')
-  expect(() => guardConsumer(fixture.root, family, 'wrong')).toThrow()
-  stageConsumer(fixture.root)
+  stageConsumer(fixture)
   const request: BuildRequest = { unit: 'repo', sourceDir: join(fixture.root, 'dist/package'), outputDir: join(fixture.root, 'dist'), identity: { atomRepo: 'test/repo' }, releaseKind: 'draft', selectedIds: [fixture.name], signingKey: privateKey }
   const candidate = await runPipeline(request)
   const evidence = await prepareEvidence(request, candidate.atoms, identity)
@@ -32,8 +30,7 @@ it.each(['daemon', 'adapter'] as const)('rehearses real %s guard and staging thr
   const candidateBytes = readFileSync(candidate.packages[0]!.path)
   const runtimePath = fixture.runtime ? join(fixture.root, fixture.runtime) : undefined
   prepareVersion(join(fixture.root, fixture.manifest), '1.0.0-pre', runtimePath)
-  guardConsumer(fixture.root, family, '1.0.0')
-  stageConsumer(fixture.root)
+  stageConsumer(fixture)
   const live = await runPipeline({ ...request, releaseKind: 'live' })
   const publicKey = await publicHalfOfSigningKey(privateKey)
   await verifyPackage(live.packages[0]!.path, publicKey, true)

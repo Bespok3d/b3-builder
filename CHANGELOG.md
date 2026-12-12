@@ -4,6 +4,15 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ---
 
+## 0.1.2
+
+### No copies of other repos' packaging scripts
+
+The builder's own tests no longer keep copies of the daemon's and the adapters' packaging scripts.
+Each script now lives only in its own repo. Nothing changes for a publisher.
+
+---
+
 ## 0.1.1
 
 ### A security fix in the zip library
