@@ -11,7 +11,8 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 The manifest guide now explains `runas` on a service: the kinds of user a service can ask for
 instead of root, where such a service can write, and the Bespok3d version the printer needs for
 it. It also says to ship a root part and a non-root part as separate plugins, because a plugin root
-runs anything from stays root's whole.
+runs anything from stays root's whole. A service that is not root gets its own user's home folder
+in `HOME`.
 
 ### The guides no longer list service keys that do nothing
 

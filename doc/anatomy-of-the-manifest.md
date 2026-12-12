@@ -284,12 +284,13 @@ What changes when your service is not root:
   lead to its startup script stay root's, and so do the records the daemon keeps there (your
   `manifest.json`, the saved settings, the saved copies of patched files), so writing there fails.
 - **Keep root and non-root parts in separate plugins.** If root runs anything from your plugin (a
-  service as root, a kernel module, a `start` or `stop` command, a `system-bin` program), every file
-  of the plugin and its `data` folders stay root's, so a non-root service in the same plugin cannot
-  write its data. Ship that service as a plugin of its own.
+  service as root, a kernel module, a `start` or `stop` command, a link into a system folder such as
+  a udev rule, a `system-bin` program), every file of the plugin and its `data` folders stay root's,
+  so a non-root service in the same plugin cannot write its data. Ship that service as a plugin of its own.
 - **No port below 1024.** Only root may listen there.
-- **Do not rely on `HOME`.** On some printers it still points at root's home folder. Pass the
-  folders your service needs as arguments instead.
+- **`HOME` is your user's home folder.** The printer sets `HOME`, `USER` and `LOGNAME` for the
+  user your service runs as. That folder may not be writable (`nobody` has none), so write to a
+  `data` folder.
 - **The log and pid files are handled for you.** The printer makes them writable by your user.
 
 Each printer offers only the kinds its adapter knows; the Snapmaker U1 offers all of them. A printer
