@@ -6,6 +6,12 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ## 0.1.2
 
+### The manifest guide covers secret settings
+
+The manifest guide now explains `"secret": true` on a setting, for passwords, tokens and API keys:
+the app types it in a password field and shows it masked. It also says what the app does with a
+`requires.variables` name that has no matching `config` entry.
+
 ### Adapters build like plugins
 
 The builder now builds adapters: packages that teach the app a printer it does not know yet. An

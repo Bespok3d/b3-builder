@@ -91,9 +91,12 @@ upstream version they are about to install without reading your changelog.
   hardware names the capability for it, and a printer whose adapter does not declare that capability
   will not offer your plugin.
 - **`variables`**: the values your plugin needs at install time, one object each, with a `name`, a
-  `description` and `required`. Every `name` here should have a matching entry in `config`, otherwise
-  the user is never asked for it. Write the objects, not a plain list of names: the daemon reads
-  `required` off each entry, and a bare string there stops the install with an error.
+  `description` and `required`. An entry may also carry a `default` and `"secret": true` (see
+  `secret` below). Every `name` here should have a matching entry in `config`: from 0.7.8 the app
+  still asks for a name with no `config` entry, but only as a plain text box labelled with the name
+  itself and the `description` under it. An older app never asks for it at all. Write the objects,
+  not a plain list of names: the daemon reads `required` off each entry, and a bare string there
+  stops the install with an error.
 
 Watch the spelling: **`requires` and `require` are two different fields.** `requires` (with the s) is
 this one, about the printer. `require` (no s) is about other plugins, below.
@@ -182,6 +185,7 @@ Other keys on a config entry:
 | `hint` | A line of help under the field |
 | `required` | Whether the user must fill it |
 | `userEditable` | `false` to show the value but forbid changing it |
+| `secret` | `true` for a password, a token or an API key. From 0.7.8 the app types it in a password field and shows it masked. An older app shows it as plain text |
 | `onValue` / `offValue` | For `toggle`: what gets substituted into your template for on and off. Klipper wants `true`/`false`, so say so |
 | `scope` | `printer` for a per-printer value, `global` for one shared across every printer the user manages |
 
