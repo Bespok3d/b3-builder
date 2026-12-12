@@ -4,13 +4,27 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ---
 
-## 0.1.2
+## 0.1.3
 
 ### The manifest guide covers secret settings
 
 The manifest guide now explains `"secret": true` on a setting, for passwords, tokens and API keys:
 the app types it in a password field and shows it masked. It also says what the app does with a
 `requires.variables` name that has no matching `config` entry.
+
+### Installing the builder no longer installs its own tools
+
+The published package no longer carries the builder's lockfile, so installing it (by hand or through
+the GitHub Action) brings in only what the builder needs to run, not its test and lint tools.
+
+### The builder's checks keep their output apart
+
+Two checks running at once no longer share one output file, so one run can no longer show another's
+results. Each run gets its own file and removes it when it ends.
+
+---
+
+## 0.1.2
 
 ### Adapters build like plugins
 
