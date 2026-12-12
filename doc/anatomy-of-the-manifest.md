@@ -169,6 +169,7 @@ difference between a form that guides the user and one that lets them type anyth
 | `http-port` | A port input | A port number |
 | `address` | A host or IP input | A machine on the network |
 | `url` | A URL input | A full endpoint |
+| `hostname` | A text box that shows, once the user leaves it, the name a network such as Tailscale will use: lowercase letters, digits and hyphens, at most 63; a name with nothing usable in it empties the box. From 0.7.8; an older app shows a plain text box | The name the printer takes on a network |
 
 A boolean is a `toggle`, never a `select` with `"true"` and `"false"` in it. A number is a `number`,
 never a `text`. The app validates by type, so the wrong type means a user can enter a value your
@@ -180,7 +181,8 @@ Other keys on a config entry:
 | --- | --- |
 | `options` | The choices, for `select` |
 | `default` | Pre-filled value |
-| `defaultFrom` | `"printer-name"` pre-fills a text field with the name the user gave the printer in the app (for example `Workshop U1`). The user can still change it. With no `scope` written, the field is kept per printer. Keep a `default` as well: an app older than 0.7.8 shows that one instead. The name arrives as the user typed it, so a plugin that needs a narrower form (lowercase, no spaces) converts it itself |
+| `defaultFrom` | `"printer-name"` pre-fills a text field with the name the user gave the printer in the app (for example `Workshop U1`). The user can still change it. With no `scope` written, the field is kept per printer. Keep a `default` as well: an app older than 0.7.8 shows that one instead. The name arrives as the user typed it; on a `hostname` field it arrives as a hostname (`Workshop U1` becomes `workshop-u1`) |
+| `defaultSuffix` | With `defaultFrom`, text added after the printer's name: `"-printer"` on a `hostname` field turns `unU1` into `unu1-printer`. When the name holds nothing a hostname can use, the `default` stays |
 | `placeholder` | Greyed-out example text |
 | `hint` | A line of help under the field |
 | `required` | Whether the user must fill it |
