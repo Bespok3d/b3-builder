@@ -4,6 +4,13 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ---
 
+## 0.1.4
+
+### The builder's checks use the shared dash rule
+
+The builder's own checks now use the same dash rule as every other Bespok3d repo, instead of a copy
+of their own. Nothing changes for a publisher.
+
 ## 0.1.3
 
 ### The manifest guide covers secret settings

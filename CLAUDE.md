@@ -55,7 +55,7 @@ must be clean.
 ## The non-negotiables (the floor)
 
 1. **RULE ZERO: no em-dash or en-dash, anywhere.** Use a comma, colon, semicolon, parentheses, or two
-   sentences. A hyphen in a compound word is fine. Enforced by `scripts/rule-zero-guard.mjs` in the gate.
+   sentences. A hyphen in a compound word is fine. Enforced in the gate by the shared dash guard from `@bespok3d/tooling`.
 2. **Every identifier carries domain meaning.** A name says what the thing IS in the domain, never its
    type, position, or a role-free abbreviation. No `a` / `b`, `tmp`, `data`, single letters.
 3. **Nesting beyond one level is suspicious.** Flatten by default: guard clauses, early returns, an

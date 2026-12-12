@@ -59,8 +59,25 @@ reuse_per_file_check() {
   run_reuse_lint lint-file "${licensed_paths[@]}"
 }
 
+# RULE ZERO scans what we author. Left out: the committed golden fixtures, which reproduce another
+# tool's build output byte for byte, and the licence texts, which REUSE needs verbatim. The shared
+# guard reads any file it is named whatever its suffix, so top-level files are named only when they
+# carry an authored suffix; the folders it walks are filtered by the suffixes passed to it.
+# .js, .yml and .yaml are authored here but are not among the shared guard's default formats.
+authored_dash_scope() {
+  find . -mindepth 1 -maxdepth 1 -type d ! -name .git ! -name node_modules ! -name dist ! -name test ! -name LICENSES
+  find test -mindepth 1 -maxdepth 1 ! -path test/golden
+  find . -mindepth 1 -maxdepth 1 -type f \( -name '*.ts' -o -name '*.mjs' -o -name '*.js' -o -name '*.json' \
+    -o -name '*.md' -o -name '*.sh' -o -name '*.toml' -o -name '*.yml' -o -name '*.yaml' \)
+}
+
+dash_scope=()
+while IFS= read -r scope_path; do
+  dash_scope+=("$scope_path")
+done < <(authored_dash_scope)
+
 echo "b3-builder gate (node $(node --version))"
-run_check "RULE ZERO dash ban"     node scripts/rule-zero-guard.mjs
+em_dash_check "${dash_scope[@]}" --suffix .js --suffix .yml --suffix .yaml
 run_check "eslint"                 npx --no-install eslint .
 run_check "typecheck"              npx --no-install tsc --noEmit
 run_check "build"                  npx --no-install tsc -p tsconfig.build.json

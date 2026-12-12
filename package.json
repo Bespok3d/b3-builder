@@ -35,7 +35,6 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "rule-zero": "node scripts/rule-zero-guard.mjs",
     "test": "vitest run",
     "check": "bash scripts/check.sh"
   },
