@@ -18,10 +18,12 @@ adapter builds with the same command as a plugin, is signed the same way, and la
 A manifest can set `min_app_version`: the oldest Bespok3d app that can show and install the package.
 The builder copies it into the list, so an older app hides the package and offers its own update.
 
-### No copies of other repos' packaging scripts
+### The builder's tests stand on their own
 
 The builder's own tests no longer keep copies of the daemon's and the adapters' packaging scripts.
-Each script now lives only in its own repo. Nothing changes for a publisher.
+Each script now lives only in its own repo. The tests that check other repos' release workflows read
+copies kept in this repo, and every pull request checks each copy against the repo it came from.
+Nothing changes for a publisher.
 
 ---
 

@@ -98,3 +98,18 @@ jobs:
       - name: Run the gate
         working-directory: b3-builder
         run: bash scripts/check.sh
+
+      # The consumer release workflows the tests read are in-repo copies. sources.json names the repo and
+      # commit each copy was taken from; this fails the gate when a copy no longer equals that file, or
+      # when a copy has no source recorded. Public raw files, so no token and fork PRs work too.
+      - name: Check the consumer workflow copies against their sources
+        working-directory: b3-builder/test/action/fixtures/consumers
+        run: |
+          recorded=$(jq -r 'keys[]' sources.json | sort)
+          copied=$(find . -name release.yml | sed 's|^\./||; s|/release.yml$||' | sort)
+          [ "$recorded" = "$copied" ] || { echo "sources.json and the copies list different repos"; exit 1; }
+          jq -r 'to_entries[] | "\(.key) \(.value.repository) \(.value.commit)"' sources.json |
+            while read -r fixture repository commit; do
+              curl -fsSL "https://raw.githubusercontent.com/$repository/$commit/.github/workflows/release.yml" |
+                cmp - "$fixture/release.yml" || { echo "$fixture/release.yml drifted from $repository@$commit"; exit 1; }
+            done

@@ -1,0 +1,94 @@
+{
+  "daemon": {
+    "repository": "Bespok3d/daemon",
+    "commit": "320a23f666a9c5cb266c9a9b03dd26f236b3245a"
+  },
+  "adapters": {
+    "repository": "Bespok3d/adapters",
+    "commit": "e6e98f6137511aeae2695e1f1f3835e80304e5eb"
+  },
+  "plugins/all-the-tags": {
+    "repository": "Bespok3d/material-tags",
+    "commit": "9928f87c71244739d00f8a2fdffa15482f189671"
+  },
+  "plugins/fluidd-plugin": {
+    "repository": "Bespok3d/fluidd-plugin",
+    "commit": "14f0e5846d69a3f25cadc72cd0ae3c770989e943"
+  },
+  "plugins/fluidd-timelapse": {
+    "repository": "Bespok3d/fluidd-timelapse",
+    "commit": "e7bf0ce2a61bfdc6eb40fe4c635d6fa767a68328"
+  },
+  "plugins/mainsail-plugin": {
+    "repository": "Bespok3d/mainsail-plugin",
+    "commit": "0130af68389d1ed5b16d72243a1092f55cf80bf5"
+  },
+  "plugins/moonraker-auth": {
+    "repository": "Bespok3d/moonraker-auth",
+    "commit": "dd08607392512105adb643281413681e35663831"
+  },
+  "plugins/networking": {
+    "repository": "Bespok3d/networking",
+    "commit": "bee45c5f9a35bd027d140a687ca2c74abeacd083"
+  },
+  "plugins/octoeverywhere-plugin": {
+    "repository": "Bespok3d/octoeverywhere",
+    "commit": "4e7113b6a393da04bf36bc463c6f3e620c9e0384"
+  },
+  "plugins/panda-breath-plugin": {
+    "repository": "Bespok3d/panda-breath",
+    "commit": "bc261425886299cee154cb40374d0b9915955f60"
+  },
+  "plugins/reference-python-plugins": {
+    "repository": "Bespok3d/reference-python-plugins",
+    "commit": "c9fb7f95c6c794963ee7849bfe9c3f79dc7c65b8"
+  },
+  "plugins/spoolman-klipper-helper": {
+    "repository": "Bespok3d/spoolman-klipper-helper",
+    "commit": "fb2beeec4adb9bfc2b106c4a5a892be02501b3de"
+  },
+  "plugins/u1-afc-lite": {
+    "repository": "Bespok3d/u1-afc-lite",
+    "commit": "7bc760d1aa5c974d3a5f006fef307c8d0b6732a7"
+  },
+  "plugins/u1-base": {
+    "repository": "Bespok3d/u1-base",
+    "commit": "f4a79e87a68599e73d641f9e2c774a97092815e7"
+  },
+  "plugins/u1-camera-configs": {
+    "repository": "Bespok3d/u1-camera-configs",
+    "commit": "d65da8a71eb126b3a28f0023997d6cc7cc01f86a"
+  },
+  "plugins/u1-enhanced-rfid": {
+    "repository": "Bespok3d/u1-enhanced-rfid",
+    "commit": "fc43324ba6e9c3337e31b8eb1a12247f8cc8df73"
+  },
+  "plugins/u1-extras": {
+    "repository": "Bespok3d/u1-extras",
+    "commit": "3b22dff56ee5c0ca9a1cdc29b72316ee45251a09"
+  },
+  "plugins/u1-faulty-toolhead": {
+    "repository": "Bespok3d/u1-faulty-toolhead",
+    "commit": "1ebaf73a5e1ee7b0f3da60e8783fc22c1468d771"
+  },
+  "plugins/u1-force-macros": {
+    "repository": "Bespok3d/u1-force-macros",
+    "commit": "bff042d14185b1af18506a806477b470348bee11"
+  },
+  "plugins/u1-hw-camera": {
+    "repository": "Bespok3d/u1-hw-camera",
+    "commit": "d35d95f7ad0c0e33b30f4c8ca7e6cbfc86bf117d"
+  },
+  "plugins/u1-klipper-config-enhancers": {
+    "repository": "Bespok3d/u1-klipper-config-enhancers",
+    "commit": "9f0557d060d6297bf77dab62c315171cdbd62344"
+  },
+  "plugins/u1-motion-tweaks": {
+    "repository": "Bespok3d/u1-motion-tweaks",
+    "commit": "1f8efd01954cc7f5fdd3c978f8d74feef7e3db97"
+  },
+  "plugins/u1-remote-screen": {
+    "repository": "Bespok3d/u1-remote-screen",
+    "commit": "4ccb48cb8585c354ea6f7b3b35b9f9c141dd39e1"
+  }
+}

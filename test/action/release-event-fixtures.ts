@@ -70,7 +70,9 @@ export function contextCli(root: string, operation: string, env: NodeJS.ProcessE
   return Object.fromEntries(readFileSync(env.GITHUB_OUTPUT!, 'utf8').trim().split('\n').filter(Boolean).map((line) => { const split = line.indexOf('='); return [line.slice(0, split), line.slice(split + 1)] }))
 }
 // A shell script, not a node one: every release-event scenario calls gh several times, and a node
-// start per call made those tests slow enough to brush the test timeout on a loaded machine.
+// start per call made those tests slow enough to brush the test timeout on a loaded machine. It answers
+// `gh api <endpoint>` with the recorded response for that endpoint; only an endpoint with no recorded
+// response makes it fail, so a test records exactly the calls that should succeed.
 const MOCK_GH_SCRIPT = '#!/bin/sh\nroot="${0%/*}"\nprintf \'%s\\n\' "$2" >> "$root/calls"\n[ -f "$root/responses/$2.json" ] || exit 1\ncat "$root/responses/$2.json"\n'
 
 export function mockGithub(metadata: Record<string, unknown>): string {
@@ -80,6 +82,7 @@ export function mockGithub(metadata: Record<string, unknown>): string {
   chmodSync(join(root, 'gh'), 0o755)
   return root
 }
+// Adds responses to a mock made by mockGithub; an endpoint already recorded is overwritten.
 export function recordGithubResponses(mockRoot: string, metadata: Record<string, unknown>): void {
   Object.entries(metadata).forEach(([endpoint, response]) => fixtureFile(mockRoot, `responses/${endpoint}.json`, JSON.stringify(response)))
 }
