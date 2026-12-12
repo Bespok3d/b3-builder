@@ -246,7 +246,7 @@ installs on a printer you have never tested against.
 | Key | What it does |
 | --- | --- |
 | `restart` | Which services to restart after placing. Every Klipper printer has `klipper`, `moonraker` and `web`; a printer's adapter can add names of its own, which its own docs list |
-| `service` | A long-running program of yours: `{ name, command, args, env, ports, autostart, venv, runas }`. The daemon writes the startup script. `runas` says who it runs as: see [Who your service runs as](#who-your-service-runs-as) |
+| `service` | A long-running program of yours: `{ name, command, args, autostart, runas }`. The daemon writes the startup script. `$PLUGIN_VENV` in `command` or `args` is your plugin's own Python environment, made only when you ship a `requirements.txt` (see the [Python guide](kinds/python.md)). `runas` says who it runs as: see [Who your service runs as](#who-your-service-runs-as) |
 | `kmodule` | A kernel module to load: `{ name, module, device_nodes, autoload }`. Loaded before your services start |
 | `data` | Directories your plugin needs to write to. They survive an uninstall so a user does not lose their data |
 | `instrument` | A patch against a file you do not own, applied as a diff. Use it only when there is no other way, and read the note below |

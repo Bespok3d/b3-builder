@@ -65,12 +65,15 @@ websockets==12.0
 
 At release time, CI downloads those as wheels built for the printer's architecture into
 `files/wheels/`. On the printer, the daemon creates a virtual environment that belongs to your plugin
-alone, at a path derived from your plugin's name, and installs from the shipped wheels with the
-network switched off:
+alone, at a path derived from your plugin's name, and installs the shipped wheels as they are, with
+the network switched off and nothing resolved on the printer:
 
 ```sh
-pip install --no-index --find-links files/wheels -r requirements.txt
+pip install --no-index --no-deps files/wheels/*.whl
 ```
+
+So `files/wheels/` must hold every package your code needs, dependencies included. CI downloads that
+whole set for you.
 
 Your service then runs against that environment. Declare it in your manifest:
 
@@ -79,17 +82,18 @@ Your service then runs against that environment. Declare it in your manifest:
   "service": [
     {
       "name": "my-plugin",
-      "command": "python3",
-      "args": ["-m", "my_plugin"],
-      "venv": true,
+      "command": "$PLUGIN_VENV/bin/python3",
+      "args": ["-u", "$BESPOK3D_PLUGINS/my-plugin/files/bin/my_plugin.py"],
       "autostart": true
     }
   ]
 }
 ```
 
-`"venv": true` is what makes the service run inside your environment instead of the system one. The
-path to it is also available to your service as `$PLUGIN_VENV` if you need to reference it directly.
+`$PLUGIN_VENV` is the path to your environment, so starting its own `python3` is what makes the
+service run inside your environment instead of the system one. A bare `python3` runs the system one.
+The environment exists only when your plugin ships a `requirements.txt`. The service does not start
+in your plugin's folder, so give it the full path to your script, as above.
 
 Because the environment is yours, you can pin whatever versions you like, and another plugin pinning
 a different version of the same package is not your problem. Nothing you install here is visible to

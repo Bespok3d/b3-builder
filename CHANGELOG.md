@@ -12,6 +12,17 @@ The manifest guide now explains `runas` on a service: the kinds of user a servic
 instead of root, where such a service can write, and the Bespok3d version the printer needs for
 it.
 
+### The guides no longer list service keys that do nothing
+
+The manifest guide's service keys and the Python guide's example no longer show `venv`, `env` and
+`ports`, which nothing reads. A service built from the old Python guide, with `"venv": true` and
+`"command": "python3"`, has always run on the printer's own Python, without your packages. Change its
+`command` to `$PLUGIN_VENV/bin/python3`, as the Python guide now shows.
+
+The Python guide also shows how the printer really installs your wheels, every one as shipped with
+nothing resolved, and starts its example service by the full path to the script, since a service
+does not start in the plugin's folder.
+
 ### The adapter guide shows the current discovery rules
 
 The adapter guide's example and its `discovery` line now use the rules the app reads: text to find
