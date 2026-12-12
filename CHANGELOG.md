@@ -6,6 +6,18 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ## 0.1.2
 
+### Adapters build like plugins
+
+The builder now builds adapters: packages that teach the app a printer it does not know yet. An
+adapter builds with the same command as a plugin, is signed the same way, and lands in its own
+`adapters` section of the list. The build stops when the adapter names no client bundle under
+`files/` or has no valid `sdk_version`. See `doc/kinds/adapter.md`.
+
+### The oldest app a package needs
+
+A manifest can set `min_app_version`: the oldest Bespok3d app that can show and install the package.
+The builder copies it into the list, so an older app hides the package and offers its own update.
+
 ### No copies of other repos' packaging scripts
 
 The builder's own tests no longer keep copies of the daemon's and the adapters' packaging scripts.
