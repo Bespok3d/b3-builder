@@ -6,14 +6,11 @@ name: pr-gate
 # and its gate installs its own dependencies, so a checkout and Node are most of what CI needs.
 #
 # The gate's last check is the golden-equivalence rail, which builds real plugin trees through the
-# publisher core and compares the result against the frozen golden. Those trees are the sibling plugin
-# repos, read at ../plugins/<repo>, so CI checks them out beside this one or the rail dies on ENOENT
-# (which is what it did until 2026-07-26). They are public, so those checkouts carry no token.
-#
-# The plugin checkouts are pinned to commits, not branches: the golden was frozen against those exact
-# source trees, so a floating ref would turn this gate red the next time someone edits a plugin's
-# README. When a plugin's sources genuinely move and the golden is reconciled, its pin moves in the same
-# change. The pinning guard enforces the 40-hex form.
+# publisher core and compares the result against the frozen golden. Those trees, and the main-index the
+# rail resolves providers from, are other repos read at the commits pinned in pinned-sources.json. The
+# tests fetch each one at its pin themselves (into .pinned-sources/), so this workflow checks out no
+# other repo and keeps no pin of its own: moving a pin is one edit, in that file. They are public, so
+# the fetches carry no token.
 #
 # A fork pull request receives an empty secrets context, so no checkout here may ask for a token: one
 # would fail the gate before the contributor's code is read.
@@ -34,32 +31,6 @@ jobs:
         with:
           path: b3-builder
 
-      - uses: actions/checkout@v7
-        with:
-          repository: Bespok3d/networking
-          ref: 05a93bb30fffa5c2211d57f5b77bb1abdaa352fc
-          path: plugins/networking
-
-      - uses: actions/checkout@v7
-        with:
-          # The all-the-tags plugin tree lives in the repo named material-tags; the harness reads it at
-          # the ../plugins/all-the-tags path, so the checkout is renamed here.
-          repository: Bespok3d/material-tags
-          ref: ac179ae7be01401e273af0da25d6e40a7661fb25
-          path: plugins/all-the-tags
-
-      - uses: actions/checkout@v7
-        with:
-          repository: Bespok3d/fluidd-plugin
-          ref: 79b8eeb4bc3c7fe0ce35bd395ebc82a6e6ee56fa
-          path: plugins/fluidd-plugin
-
-      - uses: actions/checkout@v7
-        with:
-          repository: Bespok3d/main-index
-          ref: e265b453c6d7fbdede5d6b2e6be841511704c1e5
-          path: main-index
-
       - uses: actions/setup-node@v7
         with:
           node-version: '26'
@@ -70,23 +41,32 @@ jobs:
 
       # A plugin's baked payload (a sha-pinned download, a cross-built kernel module) is gitignored in
       # its own repo, because the printer never bakes and CI rebuilds it fresh on every release. So a
-      # clean checkout carries none, and the rail's pack step refuses to pack an unbaked payload. Bake
-      # them here with this tool's own bake pass, the same one the plugin repos' release runs; the gate
-      # then finds the payloads in place. Only the networking tree declares any bake step.
+      # clean fetch carries none, and the rail's pack step refuses to pack an unbaked payload. Bake them
+      # here into the pinned networking clone, with this tool's own bake pass, the same one the plugin
+      # repos' release runs; the tests then find the payloads in place. Only the networking tree
+      # declares any bake step.
       # A build checks every selected unit's version against one release kind, and every unit of the
       # pinned tree is live, so the bake runs as a live build of one of them. The bake itself still
-      # covers every plugin in the tree, and this throwaway build output is never published.
+      # covers every plugin in the tree but tun-module, and this throwaway build output is never
+      # published.
+      # tun.ko is cross-built in Docker, which this gate never runs. So tun-module is left out of the
+      # bake and its module comes from the published tun-module release instead, and only while the
+      # module's sources at the pin are the ones that release was built from; otherwise the step fails
+      # and says a bake is needed.
       - name: Bake the networking payloads
         working-directory: b3-builder
         run: |
           npm install
+          networking=$(npx --no-install b3d-pinned-source pinned-sources.json networking)
           node dist/cli/main.js build \
-            --source ../plugins/networking \
+            --source "$networking" \
             --out "$RUNNER_TEMP/bake" \
             --atom-repo Bespok3d/networking \
             --release-kind live \
             --select tailscale \
-            --bake
+            --bake \
+            --exclude tun-module
+          node scripts/released-kernel-module.ts pinned-sources.json networking tun-module
 
       # check.sh runs the per-file licence check through `reuse`, which is not on the runner image. It
       # reports itself skipped rather than failed when the tool is absent, so without this step the

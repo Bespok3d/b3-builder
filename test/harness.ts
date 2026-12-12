@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import AdmZip from 'adm-zip'
+import { pinnedSource } from '@bespok3d/tooling/pinned-source.mjs'
+import type { PinnedSource } from '@bespok3d/tooling/pinned-source.mjs'
 import type { JsonObject, JsonValue, PackedPackage } from '../src/core/index.js'
 import { withoutBuildFingerprint } from './harness-fingerprint.js'
 
@@ -14,32 +16,17 @@ import { withoutBuildFingerprint } from './harness-fingerprint.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO_DIR = dirname(HERE)
-const WORKSPACE_DIR = dirname(REPO_DIR)
 const GOLDEN_DIR = join(REPO_DIR, 'test', 'golden')
 
-// A plugin repo the rail builds, read at the commit its golden was reconciled against (see
-// pinned-tree.ts). `checkoutPath` is where pr-gate.yml checks that same commit out, relative to the
-// workspace; pinned-sources.test.ts fails when the two drift apart.
-export interface PinnedSource {
-  repoDir: string
-  commit: string
-  checkoutPath: string
-}
+// The other repos the rail reads, each at the commit its golden was reconciled against. The pins live
+// in pinned-sources.json alone, which pr-gate.yml's bake step reads too, so moving one is one edit.
+// A call may fetch the pinned commit, so it is made by the test file that needs it, never when this
+// harness is imported.
+const PINS_FILE = join(REPO_DIR, 'pinned-sources.json')
 
-function pinnedSource(checkoutPath: string, commit: string): PinnedSource {
-  return { repoDir: join(WORKSPACE_DIR, checkoutPath), commit, checkoutPath }
+export function pinnedRepo(name: string): PinnedSource {
+  return pinnedSource(PINS_FILE, name)
 }
-
-// The source repos the rail builds: networking, a repo that publishes its own sub-list; all-the-tags,
-// the one repo that publishes a collection; and fluidd, an atom repo that registers into someone
-// else's index.
-export const NETWORKING_SOURCE = pinnedSource('plugins/networking', '05a93bb30fffa5c2211d57f5b77bb1abdaa352fc')
-export const ALL_THE_TAGS_SOURCE = pinnedSource('plugins/all-the-tags', 'ac179ae7be01401e273af0da25d6e40a7661fb25')
-export const FLUIDD_SOURCE = pinnedSource('plugins/fluidd-plugin', '79b8eeb4bc3c7fe0ce35bd395ebc82a6e6ee56fa')
-export const PINNED_SOURCES: PinnedSource[] = [NETWORKING_SOURCE, ALL_THE_TAGS_SOURCE, FLUIDD_SOURCE]
-// The org's published index, read for the services plugins in OTHER repos provide. A repo only knows
-// what it builds itself, so without this a requirement met elsewhere has no plugin id to resolve to.
-export const ORG_INDEX_FILE = join(WORKSPACE_DIR, 'main-index', 'index.json')
 
 export interface ArchiveEntry {
   path: string
