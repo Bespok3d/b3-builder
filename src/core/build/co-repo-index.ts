@@ -13,6 +13,7 @@ import {
   resolveDeps,
   serviceName,
 } from './entry.js'
+import { buildAdapterAtom, isAdapter } from './adapter-package.js'
 import type { PluginSource } from './plugin-source.js'
 import type { ServiceProvider } from './service-providers.js'
 
@@ -37,6 +38,7 @@ export function buildAtoms(sources: PluginSource[], atomRepo: string): JsonObjec
     if (isCollection(source.manifest)) return buildCollectionAtom(source.manifest, docUrl)
     const name = asString(source.manifest.name)
     const version = asString(source.manifest.version)
+    if (isAdapter(source.manifest)) return buildAdapterAtom(source.manifest, `${name}-${version}.b3`, docUrl)
     return buildAtomEntry(source.manifest, `${name}-${version}.b3`, docUrl)
   })
 }
@@ -47,31 +49,36 @@ export function buildAtoms(sources: PluginSource[], atomRepo: string): JsonObjec
 // members[] passes through verbatim and it sheds the `kind` that routed it here, because an entry's
 // type IS the array it sits in (a plugin entry carries no kind:plugin either). A repo with no
 // collection publishes no `collections` key at all, the shape every collection-free list already has.
-// The list name, publisher, and optional author are passed in, never a baked default. A list omitting
+// An adapter atom likewise sheds its `kind` and lands in `adapters`, a section only a repo that
+// publishes an adapter carries. The list name, publisher, and optional author are passed in, never a baked default. A list omitting
 // its author keeps the exact shape every author-free list already publishes.
 export function assembleSubList(atoms: JsonObject[], identity: SubListIdentity, knownProviders: ServiceProvider[] = []): JsonObject {
   const sorted = [...atoms].sort((earlier, later) => asString(earlier.name).localeCompare(asString(later.name)))
-  const pluginAtoms = sorted.filter((atom) => !isCollection(atom))
+  const pluginAtoms = sorted.filter((atom) => !isCollection(atom) && !isAdapter(atom))
   const providers = providerByService([...providersInThisRepo(pluginAtoms), ...knownProviders])
   const plugins = pluginAtoms.map((atom) => {
     const { require: _require, ...entry } = atom
     return { ...entry, deps: resolveDeps(asString(atom.name), requiredServiceNames(atom), providers) }
   })
-  const collections = sorted.filter(isCollection).map((atom) => {
-    const { kind: _kind, ...entry } = atom
-    return entry
-  })
+  const collections = sorted.filter(isCollection).map(withoutKind)
+  const adapters = sorted.filter(isAdapter).map(withoutKind)
   return {
     schema_version: LIST_SCHEMA_VERSION,
     name: identity.listName,
     publisher: identity.listPublisher,
     ...(identity.listAuthor !== undefined ? { author: identity.listAuthor } : {}),
-    updated: latestUpdated([...plugins, ...collections]),
+    updated: latestUpdated([...plugins, ...collections, ...adapters]),
     assembled_at: assemblyStamp(),
     plugins,
     ...(collections.length > 0 ? { collections } : {}),
+    ...(adapters.length > 0 ? { adapters } : {}),
     lists: [],
   }
+}
+
+function withoutKind(atom: JsonObject): JsonObject {
+  const { kind: _kind, ...entry } = atom
+  return entry
 }
 
 function providersInThisRepo(pluginAtoms: JsonObject[]): ServiceProvider[] {

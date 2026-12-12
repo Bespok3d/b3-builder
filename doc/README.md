@@ -29,6 +29,7 @@ plugin.
 | A binary somebody else publishes | [kinds/prebuilt-download.md](kinds/prebuilt-download.md) |
 | Something compiled from C | [kinds/native-c.md](kinds/native-c.md) |
 | A kernel module | [kinds/kernel-module.md](kinds/kernel-module.md) |
+| An adapter, which teaches the app a new printer | [kinds/adapter.md](kinds/adapter.md) |
 
 Writing anything in Python? Read [kinds/python.md](kinds/python.md) before you add a requirements
 file. There are two of them, they are not interchangeable, and picking the wrong one can break the

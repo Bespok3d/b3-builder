@@ -83,7 +83,7 @@ anything.
 An entry carries: `name`, `title`, `version`, `description`, `tagline`, `category`, `channel`,
 `publisher`, `printer_specific`, `published_at`, `updated_at`, your declared `requires.capabilities`,
 `provides`, `conflicts` and `require`, and, when you set them, `author`, `attributions`, `icon`,
-`homepage`, `macros`, `config`, `sw_version`, `min_daemon_version`, `min_jinni_version`,
+`homepage`, `macros`, `config`, `sw_version`, `min_daemon_version`, `min_jinni_version`, `min_app_version`,
 `license_url`, `changelog_url`, `doc_url` and `download_url`.
 
 Two of those are built rather than copied. `license_url` is your `license` field passed straight

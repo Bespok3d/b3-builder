@@ -115,3 +115,20 @@ describe('licence and attributions on atoms', () => {
     expect(atom.attributions).toBe('')
   })
 })
+
+// An app too old for an entry decides to hide it by reading the entry alone, before any download. An
+// entry that dropped the floor would be offered to that app and mis-read by it.
+describe('app floor on atoms', () => {
+  it('carries min_app_version onto a plugin entry', () => {
+    expect(sharedEntryFields(pluginManifest({ min_app_version: '0.7.8' })).min_app_version).toBe('0.7.8')
+  })
+
+  it('carries min_app_version onto a collection', () => {
+    const manifest = { name: 'u1-extras', title: 'U1 Extras', version: '0.2.0', kind: 'collection', members: [], min_app_version: '0.7.8' }
+    expect(buildCollectionAtom(manifest, 'u1-extras/doc.md').min_app_version).toBe('0.7.8')
+  })
+
+  it('omits the key when the manifest declares no floor', () => {
+    expect('min_app_version' in sharedEntryFields(pluginManifest({}))).toBe(false)
+  })
+})
