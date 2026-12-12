@@ -281,7 +281,12 @@ What changes when your service is not root:
   can read your files but write none of them.
 - **Write to a `data` folder.** Each name in `data` becomes the folder `$BESPOK3D/var/lib/<name>`,
   given to the Klipper user, and it outlives updates. Your plugin's top folder and the folders that
-  lead to its startup script stay root's, so writing there fails.
+  lead to its startup script stay root's, and so do the records the daemon keeps there (your
+  `manifest.json`, the saved settings, the saved copies of patched files), so writing there fails.
+- **Keep root and non-root parts in separate plugins.** If root runs anything from your plugin (a
+  service as root, a kernel module, a `start` or `stop` command, a `system-bin` program), every file
+  of the plugin and its `data` folders stay root's, so a non-root service in the same plugin cannot
+  write its data. Ship that service as a plugin of its own.
 - **No port below 1024.** Only root may listen there.
 - **Do not rely on `HOME`.** On some printers it still points at root's home folder. Pass the
   folders your service needs as arguments instead.
