@@ -26,11 +26,19 @@ export async function readLiveBaseline(repository: string, publicKey: string, al
   return { index: JSON.parse(bytes.toString('utf8')) as JsonObject, digest: sha256(bytes) }
 }
 
+type ListSection = 'plugins' | 'collections' | 'adapters'
+
+function sectionOf(atom: JsonObject): ListSection {
+  if (atom.kind === 'collection') return 'collections'
+  return atom.kind === 'adapter' ? 'adapters' : 'plugins'
+}
+
+// adapters[] is written only when the list has one, so a list without adapters keeps its old shape.
 export function mergePublishedList(built: JsonObject, selected: JsonObject[], baseline: JsonObject): JsonObject {
   const names = new Set(selected.map((atom) => atom.name))
-  function entries(field: 'plugins' | 'collections'): JsonObject[] {
+  function entries(field: ListSection): JsonObject[] {
     const previous = (baseline[field] ?? []) as JsonObject[]
-    const replacements = selected.filter((atom) => (atom.kind === 'collection') === (field === 'collections'))
+    const replacements = selected.filter((atom) => sectionOf(atom) === field)
     const builtEntries = (built[field] ?? []) as JsonObject[]
     return [...previous.filter((entry) => !names.has(entry.name)), ...replacements.map((atom) => {
       const builtEntry = builtEntries.find((entry) => entry.name === atom.name)
@@ -39,7 +47,10 @@ export function mergePublishedList(built: JsonObject, selected: JsonObject[], ba
       return { ...builtEntry, ...catalog }
     })].sort((earlier, later) => String(earlier.name).localeCompare(String(later.name)))
   }
-  return { ...built, plugins: entries('plugins'), collections: entries('collections') }
+  const { adapters: _builtAdapters, ...builtSections } = built
+  const adapters = entries('adapters')
+  const merged = { ...builtSections, plugins: entries('plugins'), collections: entries('collections') }
+  return adapters.length > 0 ? { ...merged, adapters } : merged
 }
 
 interface BaselineRelease { tag_name: string; body: string; draft: boolean; prerelease: boolean; assets: { name: string; url: string }[] }

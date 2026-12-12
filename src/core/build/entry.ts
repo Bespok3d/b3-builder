@@ -30,7 +30,10 @@ const COLLECTION_ENTRY_KEYS = ['icon', 'homepage', 'migration']
 // shape carries it, so it lives in the base fields both a plugin atom and a collection start from.
 // `attributions` is the credits text the store shows for a plugin, carried on the entry itself so the
 // store never has to download the .b3 to say whose work a plugin builds on.
-const BASE_OPTIONAL_KEYS = ['author', 'attributions']
+// `min_app_version` is the oldest Bespok3d app that can handle the entry. Every shape carries it, so an
+// app too old for a new entry kind or field can hide the entry and offer its own update instead of
+// mis-reading it.
+const BASE_OPTIONAL_KEYS = ['author', 'attributions', 'min_app_version']
 
 export function serviceName(provided: JsonValue): string {
   return typeof provided === 'string' ? provided : asString(asObject(provided).service)

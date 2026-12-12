@@ -69,6 +69,7 @@ A `PLACEHOLDER` left in a built package is a defect. In your source it is correc
 | `changelog` | A path inside `doc/`, usually `doc/CHANGELOG.md`. The store turns it into a link |
 | `min_daemon_version` | The oldest Bespok3d daemon your plugin works with |
 | `min_jinni_version` | The oldest printer support package your plugin works with |
+| `min_app_version` | The oldest Bespok3d app that can show and install your plugin. An older app hides it and offers its own update |
 
 If you wrap someone else's software, set `sw_version`. It is the field that lets a user see which
 upstream version they are about to install without reading your changelog.
