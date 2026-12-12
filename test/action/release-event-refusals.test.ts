@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { consumerCheckout, contextCli, eventEnvironment, git, mockGithub } from './release-event-fixtures.js'
+import { consumerCheckout, contextCli, eventEnvironment, git, mockGithub, recordGithubResponses } from './release-event-fixtures.js'
 import type { EventValues } from './release-event-fixtures.js'
 import { tagReceiptMessage } from '../../src/action/prepared-receipt.js'
 import type { PreparedReceipt } from '../../src/action/prepared-receipt.js'
@@ -40,7 +40,7 @@ it('normal push refuses an unavailable exact artifact without selecting a newer 
   const receipt: PreparedReceipt = { schema: 1, repository: 'fixture/consumer', sourceCommit: fixture.commit, tag: fixture.tag, selectedIds: [fixture.name], releaseKind: 'draft', builderCommit: env.B3D_BUILDER_COMMIT!, registerCommit: env.B3D_REGISTER_COMMIT!, runId: 101, runAttempt: 1, artifactId: 501, artifactDigest: `sha256:${'a'.repeat(64)}`, archiveSha256: 'b'.repeat(64), evidenceSha256: 'c'.repeat(64) }
   writeFileSync(join(fixture.root, 'tag-message'), tagReceiptMessage(receipt))
   git(fixture.root, ['tag', '-a', fixture.tag, '-F', 'tag-message'])
-  writeFileSync(join(github, 'responses.json'), JSON.stringify({ 'repos/fixture/consumer/actions/runs/101/attempts/1': { id: 101, run_attempt: 1, event: 'workflow_dispatch', path: '.github/workflows/release.yml', status: 'completed', conclusion: 'success', head_sha: fixture.commit, repository: { id: 7, full_name: receipt.repository }, head_repository: { id: 7, full_name: receipt.repository } } }))
+  recordGithubResponses(github, { 'repos/fixture/consumer/actions/runs/101/attempts/1': { id: 101, run_attempt: 1, event: 'workflow_dispatch', path: '.github/workflows/release.yml', status: 'completed', conclusion: 'success', head_sha: fixture.commit, repository: { id: 7, full_name: receipt.repository }, head_repository: { id: 7, full_name: receipt.repository } } })
   expect(() => contextCli(fixture.root, 'plan', env)).toThrow()
   expect(readFileSync(join(github, 'calls'), 'utf8').trim().split('\n')).toEqual(['repos/fixture/consumer/actions/runs/101/attempts/1', 'repos/fixture/consumer/actions/artifacts/501'])
   expect(existsSync(join(fixture.root, 'dist'))).toBe(false)

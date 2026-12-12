@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseDocument } from 'yaml'
 import { expect, it } from 'vitest'
-import { consumerSource } from './consumer-source.js'
+import { consumerReleaseWorkflow } from './consumer-source.js'
 
 it('parses the complete composite Action and propagates every declared release input', () => {
   const document = parseDocument(readFileSync(resolve(import.meta.dirname, '../../action.yml'), 'utf8'))
@@ -23,7 +23,7 @@ it('parses the complete composite Action and propagates every declared release i
   expect(action.runs.steps.find((step) => step.uses === 'actions/upload-artifact@v7' && step.with?.name === 'verified-unit-receipt')).toBeDefined()
 })
 it.each(['daemon', 'adapters', 'plugins/networking', 'plugins/spoolman-klipper-helper'])('%s parses and permits only the read access needed for prepared outputs', (repo) => {
-  const document = parseDocument(consumerSource(`${repo}/.github/workflows/release.yml`).toString('utf8'))
+  const document = parseDocument(consumerReleaseWorkflow(repo))
   expect(document.errors).toEqual([])
   const workflow = document.toJS() as { jobs: Record<string, { permissions: Record<string, string>; steps: { id?: string; with?: Record<string, string> }[] }> }
   const job = workflow.jobs['build-and-release']!

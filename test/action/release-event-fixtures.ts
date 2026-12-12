@@ -7,12 +7,12 @@ import { join, resolve } from 'node:path'
 import { parseDocument } from 'yaml'
 import { TAG_PREFIX, consumerFixture, fixtureFile } from './consumer-rehearsal-fixtures.js'
 import type { ConsumerFixture } from './consumer-rehearsal-fixtures.js'
-import { consumerSource } from './consumer-source.js'
+import { consumerReleaseWorkflow } from './consumer-source.js'
 
 export interface WorkflowStep { id?: string; name?: string; uses?: string; if?: string; with?: Record<string, unknown>; run?: string; env?: Record<string, string> }
 export interface EventValues { inputs: Record<string, unknown>; github: Record<string, unknown>; steps: Record<string, { outputs: Record<string, unknown> }> }
 export function releaseSteps(repo: string): WorkflowStep[] {
-  const document = parseDocument(consumerSource(`${repo}/.github/workflows/release.yml`).toString())
+  const document = parseDocument(consumerReleaseWorkflow(repo))
   if (document.errors.length) throw new Error(String(document.errors))
   return document.toJS().jobs['build-and-release'].steps as WorkflowStep[]
 }
@@ -69,10 +69,17 @@ export function contextCli(root: string, operation: string, env: NodeJS.ProcessE
   execFileSync(process.execPath, [resolve(import.meta.dirname, '../../dist/action/release-context-main.js'), operation], { cwd: root, env, stdio: 'pipe' })
   return Object.fromEntries(readFileSync(env.GITHUB_OUTPUT!, 'utf8').trim().split('\n').filter(Boolean).map((line) => { const split = line.indexOf('='); return [line.slice(0, split), line.slice(split + 1)] }))
 }
+// A shell script, not a node one: every release-event scenario calls gh several times, and a node
+// start per call made those tests slow enough to brush the test timeout on a loaded machine.
+const MOCK_GH_SCRIPT = '#!/bin/sh\nroot="${0%/*}"\nprintf \'%s\\n\' "$2" >> "$root/calls"\n[ -f "$root/responses/$2.json" ] || exit 1\ncat "$root/responses/$2.json"\n'
+
 export function mockGithub(metadata: Record<string, unknown>): string {
   const root = mkdtempSync(join(tmpdir(), 'prepared-gh-'))
-  writeFileSync(join(root, 'responses.json'), JSON.stringify(metadata))
-  writeFileSync(join(root, 'gh'), `#!${process.execPath}\nconst fs=require('node:fs'); const path=require('node:path'); const root=path.dirname(process.argv[1]); const responses=JSON.parse(fs.readFileSync(path.join(root,'responses.json'))); const endpoint=process.argv[3]; fs.appendFileSync(path.join(root,'calls'),endpoint+'\\n'); if(!responses[endpoint])process.exit(1);process.stdout.write(JSON.stringify(responses[endpoint]));\n`)
+  recordGithubResponses(root, metadata)
+  writeFileSync(join(root, 'gh'), MOCK_GH_SCRIPT)
   chmodSync(join(root, 'gh'), 0o755)
   return root
+}
+export function recordGithubResponses(mockRoot: string, metadata: Record<string, unknown>): void {
+  Object.entries(metadata).forEach(([endpoint, response]) => fixtureFile(mockRoot, `responses/${endpoint}.json`, JSON.stringify(response)))
 }

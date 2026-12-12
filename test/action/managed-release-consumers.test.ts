@@ -1,9 +1,8 @@
 // SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { parseDocument } from 'yaml'
 import { expect, it } from 'vitest'
+import { consumerReleaseWorkflow } from './consumer-source.js'
 
 const publishers = [
   'all-the-tags', 'fluidd-plugin', 'fluidd-timelapse', 'mainsail-plugin', 'moonraker-auth',
@@ -29,10 +28,7 @@ function expectedAtomRegistration(builderInputs: Record<string, string> | undefi
 }
 
 it.each(publishers)('%s prepares and publishes only the selected release via the shared Action', (publisher) => {
-  const workspace = process.env.B3D_CONSUMER_WORKSPACE ?? resolve(import.meta.dirname, '../../..')
-  const path = resolve(workspace, `plugins/${publisher}/.github/workflows/release.yml`)
-  expect(existsSync(path)).toBe(true)
-  const document = parseDocument(readFileSync(path, 'utf8'))
+  const document = parseDocument(consumerReleaseWorkflow(`plugins/${publisher}`))
   expect(document.errors).toEqual([])
   const workflow = document.toJS() as { jobs: Record<string, { permissions: Record<string, string>; steps: { id?: string; uses?: string; if?: string; with?: Record<string, string> }[] }> }
   const job = workflow.jobs['build-and-release']!

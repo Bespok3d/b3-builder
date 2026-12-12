@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { consumerSource } from './consumer-source.js'
+import { consumerReleaseWorkflow } from './consumer-source.js'
 import { expect, it } from 'vitest'
 
 it.each(['daemon', 'adapters', 'plugins/networking', 'plugins/spoolman-klipper-helper'])('%s delegates receipt and exact prepared publication to the builder', (repo) => {
-  const workflow = consumerSource(`${repo}/.github/workflows/release.yml`).toString('utf8')
+  const workflow = consumerReleaseWorkflow(repo)
   expect(workflow).toContain("managed-release: 'true'")
   expect(workflow).toContain('release-tag: ${{ inputs.prospective-tag }}')
   expect(workflow).toContain('selected-ids: ${{ inputs.selected-ids }}')
