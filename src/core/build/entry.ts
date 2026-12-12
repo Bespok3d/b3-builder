@@ -3,6 +3,7 @@
 import type { JsonObject, JsonValue } from '../types.js'
 import { DAEMON_SERVED_SERVICES } from './daemon-services.js'
 import { asArray, asBool, asObject, asString, copyIfPresent, fieldPresent } from './json.js'
+import { runasEntryFields } from './entry-runas.js'
 
 // The generic catalog-entry helpers a plugin manifest is turned into a registry entry through: the
 // service graph (requires/provides/deps), the shared base fields every entry carries, and the published
@@ -137,7 +138,7 @@ function entryRequires(manifest: JsonObject): JsonObject {
 }
 
 export function sharedEntryFields(manifest: JsonObject): JsonObject {
-  const entry = baseCatalogFields(manifest)
+  const entry = { ...baseCatalogFields(manifest), ...runasEntryFields(manifest) }
   entry.requires = entryRequires(manifest)
   entry.provides = providedServiceNames(manifest)
   entry.conflicts = asArray(manifest.conflicts)

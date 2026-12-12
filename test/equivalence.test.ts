@@ -74,6 +74,13 @@ import { subListWithoutBuildFingerprints, withoutBuildFingerprints } from './har
 // thing that moved is the new `variables` list inside `requires` of the zerotier, tailscale and fluidd
 // atoms and their networking sub-list entries, copied unchanged from each source manifest. tun-module
 // declares none and did not move; no package, payload hash or other key moved.
+//
+// Reconciled again for the runas work, on the maintainer's instruction: "A printer that can't map a
+// plugin's runas class only finds out at install, after the download. Refuse it before the download."
+// The core now stamps `declares_root` and `runas_classes` on every plugin atom and sub-list entry, read
+// from each source manifest's services, so the app can weigh a printer before it downloads. That is the
+// only thing that moved: zerotier and tailscale run a service as root, every other plugin here runs no
+// service. No package, payload hash or other key moved.
 
 // The source repos the rail builds: networking, a repo that publishes its own sub-list; all-the-tags,
 // the one repo that publishes a collection; and fluidd, an atom repo that registers into someone

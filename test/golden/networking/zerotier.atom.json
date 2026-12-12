@@ -50,5 +50,9 @@
     }
   ],
   "doc_url": "https://github.com/Bespok3d/networking/blob/main/zerotier/doc/README.md",
-  "download_url": "zerotier-0.1.2.b3"
+  "download_url": "zerotier-0.1.2.b3",
+  "declares_root": true,
+  "runas_classes": [
+    "root"
+  ]
 }

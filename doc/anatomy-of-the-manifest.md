@@ -306,8 +306,10 @@ What changes when your service is not root:
 
 Each printer offers only the kinds its adapter knows; the Snapmaker U1 offers all of them. A printer
 that cannot run your service as the kind you named refuses the plugin before anything is placed,
-and tells the user an adapter update may add it. An older printer that does not know `runas` would
-run your service as root without a word, so set `min_daemon_version` to `0.16.0` or later.
+and tells the user an adapter update may add it. The app sees it from the plugin list too, and
+turns that printer away before it downloads anything. The build stops on a `runas` that names no
+kind of user. An older printer that does not know `runas` would run your service as root without a
+word, so set `min_daemon_version` to `0.16.0` or later.
 
 A full example, a service that keeps its state in a `data` folder:
 

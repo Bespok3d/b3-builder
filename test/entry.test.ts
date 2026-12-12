@@ -147,3 +147,44 @@ describe('app floor on atoms', () => {
     expect('min_app_version' in sharedEntryFields(pluginManifest({}))).toBe(false)
   })
 })
+
+describe('who the services run as, on the entry', () => {
+  function withServices(services: JsonObject[]): JsonObject {
+    return pluginManifest({ install: { service: services } })
+  }
+
+  it('says a plugin runs nothing as root when every service names a non-root kind', () => {
+    const entry = sharedEntryFields(withServices([{ name: 'agent', runas: 'klipper' }]))
+    expect(entry.declares_root).toBe(false)
+    expect(entry.runas_classes).toEqual(['klipper'])
+  })
+
+  it('says a service with no runas runs as root, as the daemon runs it', () => {
+    const entry = sharedEntryFields(withServices([{ name: 'agent' }, { name: 'web', runas: 'web' }]))
+    expect(entry.declares_root).toBe(true)
+    expect(entry.runas_classes).toEqual(['root', 'web'])
+  })
+
+  // A kernel module or a udev rule runs as root too, though no service asks for it.
+  it('says root runs a plugin that loads a kernel module or links into a system folder', () => {
+    const kernelModule = sharedEntryFields(pluginManifest({ install: { kmodule: 'tun.ko' } }))
+    const udevRule = sharedEntryFields(
+      pluginManifest({ install: { symlinks: [{ from: 'files/99.rules', to: '/etc/udev/rules.d/99.rules' }] } }),
+    )
+    expect(kernelModule.declares_root).toBe(true)
+    expect(udevRule.declares_root).toBe(true)
+    expect(kernelModule.runas_classes).toEqual([])
+  })
+
+  it('says a plugin with no service runs nothing as root and needs no kind of user', () => {
+    const entry = sharedEntryFields(pluginManifest({}))
+    expect(entry.declares_root).toBe(false)
+    expect(entry.runas_classes).toEqual([])
+  })
+
+  // A runas that names no kind would be left off the entry's list, so the app would let a printer
+  // download a plugin its daemon then refuses.
+  it('stops the build, naming the plugin and the value, when a runas names no kind of user', () => {
+    expect(() => sharedEntryFields(withServices([{ name: 'agent', runas: 'lava' }]))).toThrow(/fluidd.*"lava"/s)
+  })
+})

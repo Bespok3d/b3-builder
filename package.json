@@ -39,12 +39,12 @@
     "check": "bash scripts/check.sh"
   },
   "dependencies": {
-    "@bespok3d/contract": "0.1.7",
+    "@bespok3d/contract": "0.2.0",
     "adm-zip": "0.6.1",
     "openpgp": "6.3.1"
   },
   "devDependencies": {
-    "@bespok3d/tooling": "0.1.7",
+    "@bespok3d/tooling": "0.2.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "eslint": "^10.4.0",

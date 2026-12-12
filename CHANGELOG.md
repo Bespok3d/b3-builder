@@ -4,7 +4,15 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ---
 
-## 0.1.4
+## 0.2.0
+
+### The plugin list says who a plugin's services run as
+
+Each plugin in the list now says whether root runs anything from it (a root service, a kernel
+module, a `start` or `stop` command, a link into a system folder, a `system-bin` program), and the
+kinds of user its services run as. The store shows the root permission from it before install, and the app turns a
+printer away before the download when that printer has no user for one of those kinds. A build now
+stops on a `runas` that names no kind of user.
 
 ### A release tag picks only the plugin it names
 

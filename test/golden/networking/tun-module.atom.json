@@ -26,5 +26,7 @@
   "changelog_url": "tun-module/doc/CHANGELOG.md",
   "require": [],
   "doc_url": "https://github.com/Bespok3d/networking/blob/main/tun-module/doc/README.md",
-  "download_url": "tun-module-0.1.1.b3"
+  "download_url": "tun-module-0.1.1.b3",
+  "declares_root": true,
+  "runas_classes": []
 }

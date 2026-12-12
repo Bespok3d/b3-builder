@@ -39,7 +39,8 @@ An entry is the **shop window**. It has enough to show your plugin and to fetch 
 
 name, title, version, description, tagline, category, channel, publisher, whether it is printer
 specific, publication dates, and optionally an icon, homepage, software version, macros, config
-fields, minimum daemon and jinni versions, plus the download and doc URLs.
+fields, minimum daemon and jinni versions, whether root runs anything from it and the kinds of user its
+services run as, plus the download and doc URLs.
 
 It does **not** carry your `install` block, your permissions, or your file list. Those live inside the
 package, where they are covered by the signature. The store cannot promise what the plugin will do;

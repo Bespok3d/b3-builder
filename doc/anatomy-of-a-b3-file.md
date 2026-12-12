@@ -92,6 +92,12 @@ through, because a licence is always a link out to your repo, never a shipped as
 `download_url` starts as a placeholder and is rewritten by the release workflow to the real URL of
 the release asset once the release exists.
 
+The builder also adds two fields read from your manifest: `declares_root`, whether root runs
+anything the plugin ships (a root service, a kernel module, a `start` or `stop` command, a link into
+a system folder, a `system-bin` program), and `runas_classes`, the kinds of user your services run
+as. The store shows the first before install, and the app uses the second to turn a printer away
+before it downloads a plugin that printer cannot run.
+
 Note what an entry does **not** carry: your `install` block, your `permissions`, your `files` list.
 Those live in the package, and the app reads them after downloading it.
 

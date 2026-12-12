@@ -50,5 +50,9 @@
     }
   ],
   "doc_url": "https://github.com/Bespok3d/networking/blob/main/tailscale/doc/README.md",
-  "download_url": "tailscale-0.1.3.b3"
+  "download_url": "tailscale-0.1.3.b3",
+  "declares_root": true,
+  "runas_classes": [
+    "root"
+  ]
 }
