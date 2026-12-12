@@ -9,7 +9,7 @@ import tseslint from 'typescript-eslint'
 // em-dash / en-dash ban) is guarded separately by the shared dash guard scripts/check.sh runs, since
 // no lint rule covers it and it must scan every authored format, not just the JS the linter parses.
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**', 'test/golden/**'] },
+  { ignores: ['dist/**', 'node_modules/**', 'test/golden/**', '.pinned-sources/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

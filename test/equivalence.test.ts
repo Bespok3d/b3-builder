@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
+import { extractPinnedTree, readPinnedFile, removePinnedTree } from '@bespok3d/tooling/pinned-source.mjs'
 import { publisherRequest, runPipeline } from '../src/core/index.js'
 import type { JsonObject } from '../src/core/index.js'
-import { ALL_THE_TAGS_SOURCE, FLUIDD_SOURCE, NETWORKING_SOURCE, ORG_INDEX_FILE, describePackages, goldenPath, loadGoldenPackages, loadJson, sortAtomsByName, withoutAssemblyStamp } from './harness.js'
+import { describePackages, goldenPath, loadGoldenPackages, loadJson, pinnedRepo, sortAtomsByName, withoutAssemblyStamp } from './harness.js'
 import { subListWithoutBuildFingerprints, withoutBuildFingerprints } from './harness-fingerprint.js'
-import { extractPinnedTree, removePinnedTree } from './pinned-tree.js'
 
 // The golden-equivalence rail for the PUBLISHER core: build a single plugin dir and a repo of plugin
 // dirs via the clean pipeline (publisher/org identity passed in), and assert each reproduces the
@@ -75,12 +75,26 @@ import { extractPinnedTree, removePinnedTree } from './pinned-tree.js'
 // atoms and their networking sub-list entries, copied unchanged from each source manifest. tun-module
 // declares none and did not move; no package, payload hash or other key moved.
 
-// Each tree is extracted once, at the commit its golden pins, never read from the owner's checkout.
-const NETWORKING_TREE = extractPinnedTree(NETWORKING_SOURCE.repoDir, NETWORKING_SOURCE.commit)
-const ALL_THE_TAGS_TREE = extractPinnedTree(ALL_THE_TAGS_SOURCE.repoDir, ALL_THE_TAGS_SOURCE.commit)
-const FLUIDD_TREE = extractPinnedTree(FLUIDD_SOURCE.repoDir, FLUIDD_SOURCE.commit)
+// The source repos the rail builds: networking, a repo that publishes its own sub-list; all-the-tags,
+// the one repo that publishes a collection; and fluidd, an atom repo that registers into someone
+// else's index. Each tree is extracted once, at the commit its golden pins, never read from the
+// owner's checkout.
+const NETWORKING_TREE = extractPinnedTree(pinnedRepo('networking'))
+const ALL_THE_TAGS_TREE = extractPinnedTree(pinnedRepo('all-the-tags'))
+const FLUIDD_TREE = extractPinnedTree(pinnedRepo('fluidd-plugin'))
 
-afterAll(() => [NETWORKING_TREE, ALL_THE_TAGS_TREE, FLUIDD_TREE].forEach(removePinnedTree))
+// The org's published index, read for the services plugins in OTHER repos provide. A repo only knows
+// what it builds itself, so without this a requirement met elsewhere has no plugin id to resolve to.
+// It is read at its pin like the trees, so a later publish to the index cannot move the rail.
+function pinnedOrgIndexFile(): string {
+  const indexFile = join(mkdtempSync(join(tmpdir(), 'b3-pinned-index-')), 'index.json')
+  writeFileSync(indexFile, readPinnedFile(pinnedRepo('main-index'), 'index.json'))
+  return indexFile
+}
+
+const ORG_INDEX_FILE = pinnedOrgIndexFile()
+
+afterAll(() => [NETWORKING_TREE, ALL_THE_TAGS_TREE, FLUIDD_TREE, dirname(ORG_INDEX_FILE)].forEach(removePinnedTree))
 
 const NETWORKING_IDENTITY = {
   atomRepo: 'Bespok3d/networking',

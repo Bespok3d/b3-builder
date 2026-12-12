@@ -1,0 +1,22 @@
+{
+  "networking": {
+    "repository": "Bespok3d/networking",
+    "commit": "05a93bb30fffa5c2211d57f5b77bb1abdaa352fc",
+    "sibling": "../plugins/networking"
+  },
+  "all-the-tags": {
+    "repository": "Bespok3d/material-tags",
+    "commit": "ac179ae7be01401e273af0da25d6e40a7661fb25",
+    "sibling": "../plugins/all-the-tags"
+  },
+  "fluidd-plugin": {
+    "repository": "Bespok3d/fluidd-plugin",
+    "commit": "79b8eeb4bc3c7fe0ce35bd395ebc82a6e6ee56fa",
+    "sibling": "../plugins/fluidd-plugin"
+  },
+  "main-index": {
+    "repository": "Bespok3d/main-index",
+    "commit": "e265b453c6d7fbdede5d6b2e6be841511704c1e5",
+    "sibling": "../main-index"
+  }
+}

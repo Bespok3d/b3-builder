@@ -65,7 +65,7 @@ reuse_per_file_check() {
 # carry an authored suffix; the folders it walks are filtered by the suffixes passed to it.
 # .js, .yml and .yaml are authored here but are not among the shared guard's default formats.
 authored_dash_scope() {
-  find . -mindepth 1 -maxdepth 1 -type d ! -name .git ! -name node_modules ! -name dist ! -name test ! -name LICENSES
+  find . -mindepth 1 -maxdepth 1 -type d ! -name .git ! -name node_modules ! -name dist ! -name test ! -name LICENSES ! -name .pinned-sources
   find test -mindepth 1 -maxdepth 1 ! -path test/golden
   find . -mindepth 1 -maxdepth 1 -type f \( -name '*.ts' -o -name '*.mjs' -o -name '*.js' -o -name '*.json' \
     -o -name '*.md' -o -name '*.sh' -o -name '*.toml' -o -name '*.yml' -o -name '*.yaml' \)

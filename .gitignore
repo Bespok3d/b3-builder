@@ -6,5 +6,8 @@ node_modules/
 .DS_Store
 *.tsbuildinfo
 
+# The other repos the tests read, fetched at the commits pinned-sources.json names.
+.pinned-sources/
+
 # The golden fixtures under test/golden/ ARE committed (they are the reproduction target for the
 # equivalence harness); nothing under test/ is ignored.
