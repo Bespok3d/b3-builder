@@ -38,7 +38,24 @@ demo-printer/
   "client": "files/client.js",
   "picker": { "label": "Demo Printer", "maker": "Demo" },
   "discovery": [{ "model": "demo printer" }],
-  "step_labels": { "prepare": "Preparing the printer" }
+  "step_labels": { "prepare": "Preparing the printer", "remove": "Removing Bespok3d" },
+  "adapter": {
+    "vendor": "Demo",
+    "description": "Sets Bespok3d up on a Demo Printer over SSH.",
+    "restart_seconds": 30,
+    "defaults": { "ssh_user": "root", "ssh_port": 22, "ssh_password_hint": "the printer's root password", "runtime_user": "root" },
+    "env_vars": [],
+    "jinni_package": "demo-printer-jinni",
+    "jinni_version": "0.1.0",
+    "workspace_root": "/opt/bespok3d",
+    "daemon_log": "/opt/bespok3d/var/log/daemon.log",
+    "steps": [
+      { "id": "prepare", "label": "Preparing the printer", "detail": "Copies the jinni and starts the daemon." },
+      { "id": "remove", "label": "Removing Bespok3d", "detail": "Stops the daemon and deletes its files." }
+    ],
+    "enroll_steps": ["prepare"],
+    "lifecycle": { "deactivate": [], "reactivate": [], "remove": ["remove"], "reboot": [] }
+  }
 }
 ```
 
@@ -49,15 +66,21 @@ demo-printer/
 | `min_app_version` | The oldest app that can run it. An older app offers its user an update instead |
 | `client` | The packed path of the client bundle. It must be a file under `files/` |
 | `picker` | How the printer shows in the app's printer picker |
-| `discovery` | How the app recognizes the printer on the network: a list of rules, each naming text to find, in any case, in the device's `vendor`, `model`, `host` or `service` (any service it announced). A device matches a rule when every field of the rule matches. It counts as a printer when a matching rule names its vendor, model or host, not only its service, and that rule also beats a generic adapter's service-only rule. The app refuses the adapter if a rule is empty, has an empty value or names any other field |
+| `discovery` | How the app recognizes the printer on the network: a list of rules, each naming a word to find in the device's `vendor`, `model`, `host` or `service` (any service it announced). A word matches as a whole word, in any case, so `ender` matches `Ender-3` and never `extender`. A device matches a rule when every field of the rule matches. It counts as a printer when a matching rule names its vendor, model or host, not only its service, and that rule also beats a generic adapter's service-only rule. Without `discovery` the app never recognizes the printer on the network. The app refuses the adapter if `discovery` is there but not a list, or a rule is not an object like `{ "model": "ender" }`, is empty, names any other field, or has a word that is not text, has no letter or digit, or opens on an accent mark |
 | `step_labels` | The words the app shows for each step while the client runs |
+| `adapter` | What the app needs before the client runs: the maker, the SSH defaults the add-printer screen shows, where the daemon lives on the printer, every step the client serves (`steps`), the ones that set a printer up (`enroll_steps`) and the ones each later job runs (`lifecycle`). Every field in the example is needed: `vendor`, `description`, `jinni_package`, `jinni_version`, `workspace_root` and `daemon_log` are text, `restart_seconds` is a number, `defaults` holds `ssh_user`, `ssh_port` (a number), `ssh_password_hint` and `runtime_user`, each `env_vars` item has `name`, `value` and `description`, each step has `id`, `label` and `detail`, `enroll_steps` is a list of step ids and `lifecycle` holds the four lists `deactivate`, `reactivate`, `remove` and `reboot`. Every step a job names must be in `steps` |
 
 ## What the build refuses
 
-The build stops, rather than ship an adapter no app can run, when:
+The build stops, rather than sign an adapter the app would refuse, when the manifest fails the check
+the app itself runs when it loads an adapter:
 
-- `sdk_version` is missing or not a whole number of 1 or more;
-- `client` is not under `files/`, or names a file that is not there.
+- `sdk_version` is not a whole number of 1 or more (whether the app serves that SDK is the app's call,
+  and an adapter for an SDK newer than the build knows is checked only for its client and discovery);
+- `client` is not under `files/`, or names a file that is not there;
+- `discovery` is not a readable list of rules;
+- `adapter` is missing, a field of it is missing or of the wrong type (`ssh_port: "22"` instead of
+  `22`), or a job names a step that is not in `steps`.
 
 ## What to check before you publish
 

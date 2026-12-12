@@ -3,31 +3,24 @@
 import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ADAPTER_SDK_VERSION, checkAdapterManifest } from '@bespok3d/contract/adapter-sdk'
 import { describe, expect, it } from 'vitest'
 import { packPlugin } from '../src/core/build/archive.js'
 import { assembleSubList } from '../src/core/build/co-repo-index.js'
 import { runPipeline } from '../src/core/index.js'
 import type { JsonObject } from '../src/core/index.js'
+import { adapterGuideExample } from './adapter-guide-example.js'
 import { describeArchive } from './harness.js'
 import { STUB_FINGERPRINT, stubPluginDir } from './stub-plugin.js'
 
 const LIST_IDENTITY = { listName: 'Demo List', listPublisher: 'PLACEHOLDER' }
 
 function adapterManifest(overrides: JsonObject = {}): JsonObject {
-  return {
-    kind: 'adapter',
-    name: 'demo-printer',
-    version: '0.1.0',
-    title: 'Demo Printer',
-    updated_at: '2026-12-10',
-    sdk_version: 1,
-    min_app_version: '0.7.8',
-    client: 'files/client.js',
-    picker: { label: 'Demo Printer', maker: 'Demo' },
-    discovery: [{ model: 'demo printer' }],
-    step_labels: { prepare: 'Preparing the printer' },
-    ...overrides,
-  }
+  return { ...adapterGuideExample(), ...overrides }
+}
+
+function adapterDescription(overrides: JsonObject): JsonObject {
+  return { ...(adapterGuideExample().adapter as JsonObject), ...overrides }
 }
 
 function adapterDir(manifest: JsonObject, repoDir?: string): string {
@@ -76,6 +69,47 @@ describe('an adapter packs like a plugin', () => {
   it('refuses an adapter that names no SDK version', () => {
     const manifest = adapterManifest({ sdk_version: '1' })
     expect(() => packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT)).toThrow(/sdk_version/)
+  })
+})
+
+describe('the build refuses what the app would refuse', () => {
+  it('accepts the guide example as the app does', () => {
+    expect(checkAdapterManifest(adapterGuideExample())).toHaveProperty('checked')
+  })
+
+  it('refuses discovery rules the app cannot read', () => {
+    const manifest = adapterManifest({ discovery: [{ mdns: 'demo printer' }] })
+    expect(() => packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT)).toThrow(/unreadable discovery list/)
+  })
+
+  it('refuses a discovery word with no letter or digit', () => {
+    const manifest = adapterManifest({ discovery: [{ model: '--' }] })
+    expect(() => packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT)).toThrow(/unreadable discovery list/)
+  })
+
+  it('leaves the description of an adapter for a newer SDK to the app it targets', () => {
+    const { adapter: _describedPrinter, ...manifest } = adapterManifest({ sdk_version: ADAPTER_SDK_VERSION + 1 })
+    expect(() => packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT)).not.toThrow()
+  })
+
+  it('still refuses unreadable discovery rules on an adapter for a newer SDK', () => {
+    const manifest = adapterManifest({ sdk_version: ADAPTER_SDK_VERSION + 1, discovery: ['ender'] })
+    expect(() => packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT)).toThrow(/unreadable discovery list/)
+  })
+
+  it('refuses an adapter with no description of its printer', () => {
+    const { adapter: _describedPrinter, ...manifest } = adapterManifest()
+    expect(() => packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT)).toThrow(/adapter description/)
+  })
+
+  it('refuses an adapter whose description of its printer lacks a field', () => {
+    const manifest = adapterManifest({ adapter: adapterDescription({ defaults: {} }) })
+    expect(() => packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT)).toThrow(/adapter description/)
+  })
+
+  it('refuses a job that names a step the client does not serve', () => {
+    const manifest = adapterManifest({ adapter: adapterDescription({ enroll_steps: ['prepare', 'flash'] }) })
+    expect(() => packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT)).toThrow(/step flash/)
   })
 })
 

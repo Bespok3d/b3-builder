@@ -4,6 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { JsonObject } from '../../src/core/types.js'
+import { adapterGuideExample } from '../adapter-guide-example.js'
 
 export function fixtureFile(root: string, path: string, contents: string): void {
   mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -36,7 +37,7 @@ function daemonSource(root: string): ConsumerFixture {
 function adapterSource(root: string): ConsumerFixture {
   const name = 'snapmaker-u1'
   const manifest = 'snapmaker-u1/manifest.json'
-  manifestFile(root, manifest, { name, kind: 'adapter', version: '1.0.0-pre', publisher: 'PLACEHOLDER', changelog: 'doc/CHANGELOG.md', sdk_version: 1, client: 'files/client.js' })
+  manifestFile(root, manifest, { ...adapterGuideExample(), name, version: '1.0.0-pre', changelog: 'doc/CHANGELOG.md' })
   fixtureFile(root, 'snapmaker-u1/client/client.js', 'globalThis.fixtureClient = true\n')
   fixtureFile(root, 'snapmaker-u1/jinni/device.py', 'DEVICE = "fixture"\n')
   fixtureFile(root, 'klipper-jinni/jinni/runtime.py', 'RUNTIME = 1\n')
