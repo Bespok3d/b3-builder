@@ -269,3 +269,5 @@ You have built the simplest kind. The others differ only in what fills `files/`:
 | A kernel module | [kinds/kernel-module.md](kinds/kernel-module.md). The hard one |
 
 Overview of all six: [kinds-of-plugins.md](kinds-of-plugins.md).
+
+Stuck? Ask on the [Bespok3d Discord](https://discord.gg/ErHMzNCHrE). Botspok3d there knows all the docs and answers questions.

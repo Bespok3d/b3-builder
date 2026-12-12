@@ -141,3 +141,5 @@ For either path, `submission: pull-request` uses branch `atom-submission/<source
 The PR contains only `atoms/*.atom.json`, never a `.b3`, `index.json`, or signature. Prospective assembly and the PR check resolve raw `require` entries against available providers and reject an unresolved service. Maintainers review release links, publisher identity, service requirements, DCO sign-off, and the passing PR check. Acceptance into upstream `main` is a maintainer decision; index signing happens after acceptance.
 
 A local signed build proves the package signature, stamped fingerprint, and raw atom. Local URL finalization can prove the atom rewrite with a fixture URL. Local prospective assembly proves dependency handling. Only an explicitly authorized real GitHub run proves that a fork, release, and PR were created and its PR check passed. None of those GitHub outcomes has been claimed by the local checks in this guide.
+
+Stuck? Ask on the [Bespok3d Discord](https://discord.gg/ErHMzNCHrE). Botspok3d there knows all the docs and answers questions.

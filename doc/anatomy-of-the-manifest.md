@@ -374,3 +374,5 @@ If your plugin adds Klipper macros, list them so the app can show the user what 
 - [anatomy-of-a-b3-file.md](anatomy-of-a-b3-file.md): what the builder turns all this into.
 - [kinds-of-plugins.md](kinds-of-plugins.md): what changes when your plugin ships a binary, Python
   packages, or a kernel module.
+
+Stuck? Ask on the [Bespok3d Discord](https://discord.gg/ErHMzNCHrE). Botspok3d there knows all the docs and answers questions.

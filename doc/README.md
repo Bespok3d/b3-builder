@@ -50,3 +50,5 @@ printer for every other plugin.
 - [../README.md](../README.md): b3-builder itself, the tool these pages tell you to run.
 - [../CONTRIBUTING.md](../CONTRIBUTING.md): how to develop and submit a change to the build tool.
 - [../SECURITY.md](../SECURITY.md): how to report a vulnerability.
+
+Stuck? Ask on the [Bespok3d Discord](https://discord.gg/ErHMzNCHrE). Botspok3d there knows all the docs and answers questions.
