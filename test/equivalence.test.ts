@@ -66,6 +66,14 @@ import { extractPinnedTree } from './pinned-tree.js'
 // all-the-tags 0.2.0-pre to 0.2.0). Between the old rail pins and the go-live commits the only change
 // in the three plugin trees is the manifest `version` and the repo-root README, so only the version,
 // the download_url filename and the packages.json key moved here; every payload hash is unchanged.
+//
+// Reconciled again on 2026-12-12, on the maintainer's instruction: "if a plugin needs config values to
+// be successfully installed and work, those values must be asked upfront instead of failing." The core
+// now carries a plugin's `requires.variables` into its atom and sub-list entry, so the app can ask for
+// them before install. This is the core changing its output on purpose, not a plugin release: the only
+// thing that moved is the new `variables` list inside `requires` of the zerotier, tailscale and fluidd
+// atoms and their networking sub-list entries, copied unchanged from each source manifest. tun-module
+// declares none and did not move; no package, payload hash or other key moved.
 
 const NETWORKING_IDENTITY = {
   atomRepo: 'Bespok3d/networking',

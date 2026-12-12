@@ -6,6 +6,12 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ## 0.1.4
 
+### Plugins from a published list ask for their settings
+
+A plugin's list entry now carries the settings it needs (`requires.variables`), so the app asks for
+them before installing a plugin from a published list, just as it does for a local one. A plugin that
+needs no settings gets the same entry as before.
+
 ### The builder's checks use the shared dash rule
 
 The builder's own checks now use the same dash rule as every other Bespok3d repo, instead of a copy

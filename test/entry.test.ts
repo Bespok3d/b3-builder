@@ -116,6 +116,21 @@ describe('licence and attributions on atoms', () => {
   })
 })
 
+// A plugin installed from a published list asks for its required variables before install only if
+// the entry carries them; the app never reads the manifest inside the .b3 for this.
+describe('required variables on atoms', () => {
+  it('carries requires.variables onto a plugin entry, each object unchanged', () => {
+    const variables = [{ name: 'SERVER', description: 'Where the server is.', required: true, default: 'host.local', secret: false }]
+    const requires = { capabilities: ['klipper-generic'], variables }
+    expect(sharedEntryFields(pluginManifest({ requires })).requires).toEqual(requires)
+  })
+
+  it('keeps the capabilities-only shape when the manifest declares no variables', () => {
+    const requires = { capabilities: ['klipper-generic'], variables: [] }
+    expect(sharedEntryFields(pluginManifest({ requires })).requires).toEqual({ capabilities: ['klipper-generic'] })
+  })
+})
+
 // An app too old for an entry decides to hide it by reading the entry alone, before any download. An
 // entry that dropped the floor would be offered to that app and mis-read by it.
 describe('app floor on atoms', () => {

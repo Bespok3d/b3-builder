@@ -16,6 +16,20 @@
   "requires": {
     "capabilities": [
       "klipper-generic"
+    ],
+    "variables": [
+      {
+        "name": "FLUIDD_PORT",
+        "description": "HTTP port Fluidd is served on. Auto-assigned; the primary UI uses 80.",
+        "required": false,
+        "default": "80"
+      },
+      {
+        "name": "FLUIDD_HIDE_VIRTUAL_TOOLS",
+        "description": "Leave the tool buttons the printer has no lane for out of the tool row: on or off.",
+        "required": false,
+        "default": "off"
+      }
     ]
   },
   "provides": [

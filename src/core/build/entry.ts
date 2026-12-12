@@ -127,9 +127,18 @@ export function applyChangelogUrl(entry: JsonObject, manifest: JsonObject): void
   if (fieldPresent(manifest, 'changelog')) entry.changelog_url = `${asString(manifest.name)}/${asString(manifest.changelog)}`
 }
 
+// The app asks for the required variables before install, reading them off the entry alone. An entry
+// with none keeps the plain capabilities shape, the same rule the app's own local index follows.
+function entryRequires(manifest: JsonObject): JsonObject {
+  const requires = asObject(manifest.requires)
+  const capabilities = asArray(requires.capabilities)
+  const variables = asArray(requires.variables)
+  return variables.length > 0 ? { capabilities, variables } : { capabilities }
+}
+
 export function sharedEntryFields(manifest: JsonObject): JsonObject {
   const entry = baseCatalogFields(manifest)
-  entry.requires = { capabilities: asArray(asObject(manifest.requires).capabilities) }
+  entry.requires = entryRequires(manifest)
   entry.provides = providedServiceNames(manifest)
   entry.conflicts = asArray(manifest.conflicts)
   copyIfPresent(entry, manifest, OPTIONAL_ENTRY_KEYS)

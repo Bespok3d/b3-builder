@@ -16,6 +16,13 @@
   "requires": {
     "capabilities": [
       "klipper-generic"
+    ],
+    "variables": [
+      {
+        "name": "TS_AUTHKEY",
+        "description": "An auth key from your tailnet's admin console (login.tailscale.com/admin/settings/keys), starting with tskey-auth-.",
+        "required": true
+      }
     ]
   },
   "provides": [

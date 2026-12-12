@@ -16,6 +16,13 @@
   "requires": {
     "capabilities": [
       "klipper-generic"
+    ],
+    "variables": [
+      {
+        "name": "ZT_NETWORK_ID",
+        "description": "The 16 hex digit ZeroTier network id to join, from your ZeroTier Central account (my.zerotier.com).",
+        "required": true
+      }
     ]
   },
   "provides": [
