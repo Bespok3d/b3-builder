@@ -19,30 +19,15 @@ if [ ! -d node_modules ]; then
   npm install
 fi
 
-PASS=0
-FAIL=0
-FAILURES=""
-
-run_check() {
-  label="$1"
-  shift
-  printf "  %-24s" "$label"
-  if "$@" > /tmp/b3builder_check_out 2>&1; then
-    echo "ok"
-    PASS=$((PASS + 1))
-  else
-    echo "FAIL"
-    FAIL=$((FAIL + 1))
-    FAILURES="$FAILURES\n--- $label ---\n$(cat /tmp/b3builder_check_out)\n"
-  fi
-}
-
-skip_check() {
-  label="$1"
-  reason="$2"
-  printf "  %-24s" "$label"
-  echo "skipped ($reason)"
-}
+# The reporting shell (run_check, skip_check, gate_summary, and the per-run output file they share)
+# comes from the @bespok3d/tooling dev dependency, the one copy every Bespok3d repo's gate sources.
+B3D_TOOLING="${B3D_TOOLING:-$(npx --no-install b3d-tooling-path 2> /dev/null || true)}"
+if [ ! -f "$B3D_TOOLING/gate-lib.sh" ]; then
+  echo "The shared gate helpers are missing: @bespok3d/tooling is not installed, or not the version package.json pins. Run npm ci, then try again." >&2
+  exit 1
+fi
+# shellcheck source=/dev/null
+. "$B3D_TOOLING/gate-lib.sh"
 
 # Per-file REUSE compliance: every file is covered by a copyright and licence statement, its own header
 # or the REUSE.toml block, and every licence a file names has its text in LICENSES/. The file list is
@@ -87,9 +72,4 @@ else
   skip_check "reuse (per-file)" "install reuse, or install uv so it can be run from cache"
 fi
 
-echo ""
-echo "  $PASS passed, $FAIL failed"
-if [ "$FAIL" -ne 0 ]; then
-  printf "%b" "$FAILURES" >&2
-  exit 1
-fi
+gate_summary || exit 1
