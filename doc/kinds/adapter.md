@@ -7,7 +7,7 @@ teaches the app a printer it does not know yet. It carries:
   imports nothing: no Node, no file system, no network of its own. Everything it does to the printer
   goes through the steps the app hands it;
 - the **jinni**: what the client puts on the printer, with its own copy of the jinni base;
-- what the app shows **before** it downloads anything: the picker entry, the discovery matchers and the
+- what the app shows **before** it downloads anything: the picker entry, the discovery rules and the
   label of every step.
 
 It builds with the same command as a plugin, packs into the same kind of `.b3`, and is signed the same
@@ -37,7 +37,7 @@ demo-printer/
   "min_app_version": "0.7.8",
   "client": "files/client.js",
   "picker": { "label": "Demo Printer", "maker": "Demo" },
-  "discovery": [{ "mdns": "_demo._tcp" }],
+  "discovery": [{ "model": "demo printer" }],
   "step_labels": { "prepare": "Preparing the printer" }
 }
 ```
@@ -49,7 +49,7 @@ demo-printer/
 | `min_app_version` | The oldest app that can run it. An older app offers its user an update instead |
 | `client` | The packed path of the client bundle. It must be a file under `files/` |
 | `picker` | How the printer shows in the app's printer picker |
-| `discovery` | How the app recognizes the printer on the network |
+| `discovery` | How the app recognizes the printer on the network: a list of rules, each naming text to find, in any case, in the device's `vendor`, `model`, `host` or `service` (any service it announced). A device matches a rule when every field of the rule matches. It counts as a printer when a matching rule names its vendor, model or host, not only its service, and that rule also beats a generic adapter's service-only rule. The app refuses the adapter if a rule is empty, has an empty value or names any other field |
 | `step_labels` | The words the app shows for each step while the client runs |
 
 ## What the build refuses

@@ -6,6 +6,12 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ## 0.1.4
 
+### The adapter guide shows the current discovery rules
+
+The adapter guide's example and its `discovery` line now use the rules the app reads: text to find
+in a device's vendor, model, host or service. The app refuses an adapter whose rules use any other
+field, so an adapter copied from the old `mdns` example must change its rules before it ships.
+
 ### Plugins from a published list ask for their settings
 
 A plugin's list entry now carries the settings it needs (`requires.variables`), so the app asks for

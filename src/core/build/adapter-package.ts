@@ -8,7 +8,7 @@ import { asString, copyIfPresent } from './json.js'
 
 // An adapter package teaches the app one printer: the client bundle the app runs in its sandbox, the
 // jinni it puts on the printer, and what the app shows before anything is downloaded (the picker entry,
-// the discovery matchers, the step labels). It packs like any plugin, so its files are checksummed and
+// the discovery rules, the step labels). It packs like any plugin, so its files are checksummed and
 // its manifest signed, but it lands in the list's `adapters` section, never among the plugins.
 const ADAPTER_ENTRY_KEYS = ['icon', 'homepage', 'picker', 'discovery', 'step_labels']
 const PAYLOAD_PREFIX = 'files/'

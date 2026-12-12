@@ -24,7 +24,7 @@ function adapterManifest(overrides: JsonObject = {}): JsonObject {
     min_app_version: '0.7.8',
     client: 'files/client.js',
     picker: { label: 'Demo Printer', maker: 'Demo' },
-    discovery: [{ mdns: '_demo._tcp' }],
+    discovery: [{ model: 'demo printer' }],
     step_labels: { prepare: 'Preparing the printer' },
     ...overrides,
   }
@@ -108,7 +108,7 @@ describe('a list routes adapters into their own section', () => {
       min_app_version: '0.7.8',
       download_url: 'demo-printer-0.1.0.b3',
       picker: { label: 'Demo Printer', maker: 'Demo' },
-      discovery: [{ mdns: '_demo._tcp' }],
+      discovery: [{ model: 'demo printer' }],
       step_labels: { prepare: 'Preparing the printer' },
     })
     expect(Object.keys(entry ?? {})).not.toContain('kind')
