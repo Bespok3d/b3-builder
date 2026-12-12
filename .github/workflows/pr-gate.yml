@@ -69,7 +69,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: Bespok3d/adapters
-          ref: eecd5040bed319e53c2c0c3203486ce40f233454
+          ref: e6e98f6137511aeae2695e1f1f3835e80304e5eb
           path: consumers/adapters
 
       - uses: actions/checkout@v7

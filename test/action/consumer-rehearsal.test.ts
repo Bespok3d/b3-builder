@@ -16,7 +16,7 @@ import { consumerFixture, guardConsumer, stageConsumer } from './consumer-rehear
 import type { BuildRequest } from '../../src/core/types.js'
 
 const identity = { sourceCommit: '1'.repeat(40), builderCommit: '2'.repeat(40), registerCommit: '3'.repeat(40), requireSignature: true }
-it.each(['daemon', 'jinni'] as const)('rehearses real %s guard and staging through draft, prerelease and exact Live promotion', async (family) => {
+it.each(['daemon', 'adapter'] as const)('rehearses real %s guard and staging through draft, prerelease and exact Live promotion', async (family) => {
   const fixture = consumerFixture(family)
   const { privateKey } = await generateKey({ type: 'ecc', userIDs: [{ name: 'fixture' }], format: 'armored' })
   guardConsumer(fixture.root, family, '1.0.0-pre')
@@ -43,7 +43,7 @@ it.each(['daemon', 'jinni'] as const)('rehearses real %s guard and staging throu
   publishUnits(liveEvidence, 'live', request.outputDir, 'private', host)
   expect(host.releases.size).toBe(2)
   const archive = new AdmZip(live.packages[0]!.path)
-  const payload = family === 'daemon' ? 'files/version.py' : 'files/device.py'
+  const payload = family === 'daemon' ? 'files/version.py' : 'files/jinni/device.py'
   archive.updateFile(payload, Buffer.concat([archive.readFile(payload)!, Buffer.from('# non-version mutation\n')]))
   archive.writeZip(live.packages[0]!.path)
   expect(() => comparePromotionPackages(candidate.packages[0]!.path, live.packages[0]!.path, '1.0.0-pre', family === 'daemon')).toThrow('non-version payload')

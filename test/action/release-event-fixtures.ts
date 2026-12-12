@@ -5,7 +5,8 @@ import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseDocument } from 'yaml'
-import { consumerFixture, fixtureFile } from './consumer-rehearsal-fixtures.js'
+import { TAG_PREFIX, consumerFixture, fixtureFile } from './consumer-rehearsal-fixtures.js'
+import type { ConsumerFixture } from './consumer-rehearsal-fixtures.js'
 import { consumerSource } from './consumer-source.js'
 
 export interface WorkflowStep { id?: string; name?: string; uses?: string; if?: string; with?: Record<string, unknown>; run?: string; env?: Record<string, string> }
@@ -32,22 +33,20 @@ export function stepInputs(step: WorkflowStep, values: EventValues): Record<stri
 export function runs(step: WorkflowStep, values: EventValues): boolean { return step.if === undefined || Boolean(expression(step.if, values)) }
 export function git(root: string, args: string[]): string { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim() }
 export function consumerCheckout(repo: string, version = '1.0.0-pre'): { root: string; name: string; tag: string; commit: string; version: string } {
-  const family = repo === 'daemon' ? 'daemon' : 'jinni'
+  const family = repo === 'daemon' ? 'daemon' : 'adapter'
   const fixture = repo.startsWith('plugins/') ? pluginCheckout(repo) : consumerFixture(family)
-  const manifestPath = repo.startsWith('plugins/') ? `${fixture.name}/manifest.json` : { daemon: 'manifest.json', adapters: 'snapmaker-u1/jinni/manifest.json' }[repo]!
-  const manifest = readFileSync(join(fixture.root, manifestPath), 'utf8').replaceAll('1.0.0-pre', version)
-  writeFileSync(join(fixture.root, manifestPath), manifest)
+  const manifest = readFileSync(join(fixture.root, fixture.manifest), 'utf8').replaceAll('1.0.0-pre', version)
+  writeFileSync(join(fixture.root, fixture.manifest), manifest)
   if (repo === 'daemon') writeFileSync(join(fixture.root, 'version.py'), readFileSync(join(fixture.root, 'version.py'), 'utf8').replaceAll('1.0.0-pre', version))
   git(fixture.root, ['init', '-q'])
   git(fixture.root, ['config', 'user.name', 'Fixture'])
   git(fixture.root, ['config', 'user.email', 'fixture@example.invalid'])
   git(fixture.root, ['add', '.'])
   git(fixture.root, ['commit', '-qm', 'candidate source'])
-  const prefixes: Record<string, string> = { daemon: 'daemon', adapters: 'jinni-snapmaker-u1' }
-  const prefix = prefixes[repo] ?? `plugin-${fixture.name}`
+  const prefix = repo.startsWith('plugins/') ? `plugin-${fixture.name}` : TAG_PREFIX[family]
   return { root: fixture.root, name: fixture.name, tag: `${prefix}-v${version}`, version, commit: git(fixture.root, ['rev-parse', 'HEAD']) }
 }
-function pluginCheckout(repo: string): { root: string; name: string } {
+function pluginCheckout(repo: string): ConsumerFixture {
   const root = mkdtempSync(join(tmpdir(), 'plugin-event-'))
   fixtureFile(root, 'selected/manifest.json', JSON.stringify({ name: 'selected', version: '1.0.0-pre', publisher: 'PLACEHOLDER' }))
   fixtureFile(root, 'selected/files/payload', 'selected source')
@@ -56,7 +55,7 @@ function pluginCheckout(repo: string): { root: string; name: string } {
     fixtureFile(root, 'unrelated/files/payload', 'unrelated source')
   }
   fixtureFile(root, 'scripts/tag_version_guard.sh', consumerSource(`${repo}/scripts/tag_version_guard.sh`).toString())
-  return { root, name: 'selected' }
+  return { root, name: 'selected', manifest: 'selected/manifest.json' }
 }
 export function eventEnvironment(repo: string, fixture: ReturnType<typeof consumerCheckout>, values: EventValues, ghPath?: string): NodeJS.ProcessEnv {
   const action = releaseSteps(repo).find((entry) => entry.id === 'release')!
