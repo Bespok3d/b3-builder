@@ -6,6 +6,12 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ## 0.1.4
 
+### A release tag picks only the plugin it names
+
+A pushed tag such as `plugin-runout-beep-v1.0.0` now picks only the plugin named `runout-beep`. Before,
+a plugin whose name was the end of another one, such as `beep` at the same version, matched too and
+the release stopped. The tag must now be exactly `plugin-<name>-v<version>` or `<name>-v<version>`.
+
 ### The publishing guide shows how to submit a plugin to the Bespok3d index
 
 The publishing guide now has the full release workflow that opens a pull request to the Bespok3d

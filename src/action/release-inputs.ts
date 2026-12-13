@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { requestFromArgs } from '../cli/build-request.js'
-import type { BuildRequest } from '../core/types.js'
+import type { BuildRequest, JsonObject } from '../core/types.js'
 import type { ReleaseIdentity } from './release-evidence.js'
 import { sourcesFor } from '../core/build/discovery.js'
 import { isCandidateVersion } from '../core/build/release-kind.js'
@@ -17,7 +17,7 @@ export function actionRequest(env: NodeJS.ProcessEnv): BuildRequest {
   const request = requestFromArgs(args, env)
   if (!request.selectedIds?.length && env.GITHUB_REF_TYPE === 'tag') {
     const tag = required(env, 'GITHUB_REF_NAME')
-    const matching = sourcesFor(request).filter((source) => tag.endsWith(`${source.manifest.name}-v${source.manifest.version}`))
+    const matching = sourcesFor(request).filter((source) => releaseTagsOf(source.manifest).includes(tag))
     if (matching.length !== 1) throw new Error(`tag does not select exactly one plugin and version: ${tag}`)
     const inferredKind = isCandidateVersion(String(matching[0]!.manifest.version)) ? 'draft' : 'live'
     return { ...request, selectedIds: [String(matching[0]!.manifest.name)], releaseKind: env.B3D_RELEASE_KIND ? request.releaseKind : inferredKind }
@@ -36,6 +36,13 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
   const value = env[name]
   if (!value) throw new Error(`missing ${name}`)
   return value
+}
+
+// The org's `plugin-<name>-v<version>` tag and the bare `<name>-v<version>` one, whole, so a plugin
+// whose name ends another's at the same version is never picked by that other's tag.
+function releaseTagsOf(manifest: JsonObject): string[] {
+  const bareTag = `${String(manifest.name)}-v${String(manifest.version)}`
+  return [`plugin-${bareTag}`, bareTag]
 }
 
 function words(value: string | undefined): string[] { return value?.trim().split(/\s+/).filter(Boolean) ?? [] }

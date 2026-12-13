@@ -54,6 +54,16 @@ it('selects only the tagged package from a multi-plugin publisher', () => {
   expect(() => tagRequest(source, 'plugin-missing-v0.1.0')).toThrow('does not select exactly one')
 })
 
+it('selects the plugin whose name the tag carries whole, not one whose name ends the same way', () => {
+  const source = mkdtempSync(join(tmpdir(), 'tag-suffix-source-'))
+  stubPluginDir({ name: 'beep', version: '1.0.0' }, source)
+  stubPluginDir({ name: 'runout-beep', version: '1.0.0' }, source)
+  expect(tagRequest(source, 'plugin-runout-beep-v1.0.0').selectedIds).toEqual(['runout-beep'])
+  expect(tagRequest(source, 'plugin-beep-v1.0.0').selectedIds).toEqual(['beep'])
+  expect(tagRequest(source, 'runout-beep-v1.0.0').selectedIds).toEqual(['runout-beep'])
+  expect(() => tagRequest(source, 'other-beep-v1.0.0')).toThrow('does not select exactly one')
+})
+
 it('infers a candidate release from its tagged version and leaves the rest of the repo unselected', () => {
   const source = mkdtempSync(join(tmpdir(), 'tag-source-'))
   stubPluginDir({ name: 'selected', version: '1.0.0-pre' }, source)
