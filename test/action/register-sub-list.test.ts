@@ -13,7 +13,11 @@ const compositeAction = readFileSync(join(repoRoot, 'action.yml'), 'utf-8')
 
 describe('the sub-list registration step', () => {
   it('clones the index branch the store reads, not the default branch', () => {
-    expect(compositeAction).toMatch(/git clone --branch main "https:\/\/x-access-token:/)
+    expect(compositeAction).toMatch(/git clone --branch main "https:\/\/github\.com\/\$\{MAIN_INDEX_REPO\}\.git"/)
+  })
+
+  it('never puts the index token in a URL', () => {
+    expect(compositeAction).not.toMatch(/x-access-token:\$\{/)
   })
 
   it('rebases a rejected push onto the branch it checked out', () => {

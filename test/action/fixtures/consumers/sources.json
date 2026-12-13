@@ -1,7 +1,7 @@
 {
   "daemon": {
     "repository": "Bespok3d/daemon",
-    "commit": "320a23f666a9c5cb266c9a9b03dd26f236b3245a"
+    "commit": "2ad7ca7e7f809fe69956679db55ffd9877bcc30b"
   },
   "adapters": {
     "repository": "Bespok3d/adapters",

@@ -153,9 +153,16 @@ describe('who the services run as, on the entry', () => {
     return pluginManifest({ install: { service: services } })
   }
 
-  it('says a plugin runs nothing as root when every service names a non-root kind', () => {
-    const entry = sharedEntryFields(withServices([{ name: 'agent', runas: 'klipper' }]))
+  it('says a plugin runs nothing as root when every service names a kind no printer maps to root', () => {
+    const entry = sharedEntryFields(withServices([{ name: 'agent', runas: 'web' }]))
     expect(entry.declares_root).toBe(false)
+    expect(entry.runas_classes).toEqual(['web'])
+  })
+
+  // The store cannot tell which printer a plugin lands on, and some printers run Klipper as root.
+  it('says a Klipper-user service may run as root', () => {
+    const entry = sharedEntryFields(withServices([{ name: 'agent', runas: 'klipper' }]))
+    expect(entry.declares_root).toBe(true)
     expect(entry.runas_classes).toEqual(['klipper'])
   })
 

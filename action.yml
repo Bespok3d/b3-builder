@@ -141,17 +141,17 @@ runs:
   using: composite
   steps:
     - name: Set up Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: ${{ inputs.node-version }}
 
     - name: Set up Docker buildx (for docker-c / docker-ko bakes)
       if: ${{ inputs.prepared-only != 'true' }}
-      uses: docker/setup-buildx-action@v4
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
     - name: Expose the Actions layer cache to buildx
       if: ${{ inputs.prepared-only != 'true' }}
-      uses: crazy-max/ghaction-github-runtime@v4
+      uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
 
     - name: Install the b3-builder core
       shell: bash
@@ -202,7 +202,7 @@ runs:
 
     - name: Download the exact prepared archive
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.prepared-only == 'true' }}
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         artifact-ids: ${{ steps.context.outputs.prepared-artifact-id }}
         path: .
@@ -374,7 +374,14 @@ runs:
         # Full clone (no --depth 1) so a rebase on a concurrent push has the history it needs.
         # --branch main: the sub-list entry has to land on the branch the index is assembled and read
         # from, not on whatever the index repo's default branch happens to be.
-        git clone --branch main "https://x-access-token:${MAIN_INDEX_TOKEN}@github.com/${MAIN_INDEX_REPO}.git" "$workdir"
+        # The token goes in an environment-only auth header, never in the URL: a URL token is written
+        # into the clone's .git/config and shows in any error line that echoes the remote.
+        export GIT_CONFIG_COUNT=1
+        export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+        GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$MAIN_INDEX_TOKEN" | base64 | tr -d '\n')"
+        export GIT_CONFIG_VALUE_0
+        echo "::add-mask::${GIT_CONFIG_VALUE_0#AUTHORIZATION: basic }"
+        git clone --branch main "https://github.com/${MAIN_INDEX_REPO}.git" "$workdir"
         mkdir -p "$workdir/lists"
         jq -n --arg name "$LIST_REF_NAME" --arg url "$list_url" '{name: $name, url: $url}' \
           > "$workdir/lists/${repo_name}.json"
@@ -402,7 +409,7 @@ runs:
     - name: Keep the exact prepared archive
       id: prepared-artifact
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.publish == 'false' }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: verified-unit-outputs
         path: verified-unit-outputs.tar.gz
@@ -418,7 +425,7 @@ runs:
 
     - name: Keep the receipt and annotated-tag message
       if: ${{ inputs.managed-release == 'true' && steps.context.outputs.publish == 'false' }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: verified-unit-receipt
         path: |
