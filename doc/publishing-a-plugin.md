@@ -167,17 +167,17 @@ fixture-plugins/
 
    Use `bake: 'true'` when the manifests declare payloads built from source; plain pre-staged files need no bake. Set `CONTRIBUTOR_TOKEN` as in step 5 of the root path. Inspect the released package and finalized atom. The atom's `download_url` must name its uploaded release asset API URL. The registration Action submits only the selected plugin's atom.
 
-## Live or Staging: you choose
+## Live or Staging
 
-- A Live release opens its pull request against `main`. Once merged, the plugin is in the Live list.
-- A prerelease (a version ending in `-pre` or `-pre.N`) opens it against `dev`. Once merged, the plugin is in the Staging list, so you and your testers can try it first.
+Both lists carry every channel (`lts`, `stable`, `rc`, `testing`, `experiment`). The channel says how stable the plugin is. The list says where it can run.
+
+- Live: the plugin needs only you and its users. An experiment goes here too. A normal release (any version without `-pre`) opens its pull request against `main`.
+- Staging: the plugin needs something Live does not support yet, for example a service that runs as root or a patched binary. A version ending in `-pre` or `-pre.N` opens its pull request against `dev`. It is built and checked in the Staging app. When the Staging release goes live, release the plugin again with a plain version to move it to Live.
 - Do not use a draft release. GitHub shows drafts only to people with write access to your repository, so nobody else can download it. The Action refuses to submit one.
-
-A maintainer may suggest trying Staging first when a plugin reaches past its `.b3` into the app, the printer daemon or other parts of Bespok3d. The choice stays yours.
 
 ## What the pull request carries
 
-The Action creates your fork of `Bespok3d/main-index` the first time, or reuses the one you have, whatever its name. It copies only the selected `*.atom.json`, runs an unsigned prospective `scripts/assemble.mjs` before any fork write, signs off the atom commit, and pushes only to your fork, on a branch `atom-submission/<source-owner>-<source-repo>-<release-kind>-<plugins>`. It opens a pull request against `main` for a Live release or `dev` for a prerelease, titled `Submit atoms from <source-owner>/<source-repo>`. Running it again for the same release updates the same branch and pull request instead of opening another one. An unchanged atom set opens no pull request.
+The Action creates your fork of `Bespok3d/main-index` the first time, or reuses the one you have, whatever its name. It copies only the selected `*.atom.json`, runs an unsigned prospective `scripts/assemble.mjs` before any fork write, signs off the atom commit, and pushes only to your fork, on a branch `atom-submission/<source-owner>-<source-repo>-<release-kind>-<plugins>`. It opens a pull request against `main` for a Live release or `dev` for a Staging release, titled `Submit atoms from <source-owner>/<source-repo>`. Running it again for the same release updates the same branch and pull request instead of opening another one. An unchanged atom set opens no pull request.
 
 The pull request contains only `atoms/<name>.atom.json`, plus your key file on a first submission through the key bucket; never a `.b3`, `index.json`, or signature. The `submission-check` workflow in `Bespok3d/main-index` then downloads your package and checks it is signed by the key the atom names, found under the account that released it, and that the version is newer than the one listed. The contributing guide lists everything it refuses. A maintainer reviews the plugin and merges; the signed index is rebuilt after the merge.
 

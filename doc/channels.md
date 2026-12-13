@@ -23,9 +23,10 @@ description a user reads is already written.
 ## How a user's setting works
 
 The user picks one channel as a **ceiling**, meaning "this one or anything more stable". The default
-is `stable`.
+is `rc`: a new install sees `lts`, `stable` and `rc`. `testing` and `experiment` stay off until the
+user switches them on.
 
-So a user set to `stable` sees `lts` and `stable` plugins. A user set to `testing` sees everything
+So a user set to `rc` sees `lts`, `stable` and `rc` plugins. A user set to `testing` sees everything
 except `experiment`. Someone on `lts` sees only `lts`.
 
 They can also switch individual channels back off, and override the setting for a single plugin when
@@ -34,6 +35,14 @@ they want the bleeding edge of one thing and stability everywhere else.
 The practical consequence for you: **most users are on the default.** A plugin published as `testing`
 is invisible to them until they go looking. That is the point of the setting, and it is also the thing
 to keep in mind when you wonder why nobody installed your release.
+
+## Channels and lists
+
+Bespok3d has two plugin lists, Live and Staging. Both carry all five channels. The channel says how
+stable the release is, the list says where it can run. Publish to Live when the plugin needs only you
+and its users, even if it is an `experiment`. Publish to Staging (a `-pre` version) only when the
+plugin needs something Live does not support yet, such as running as root or binary patching. It goes
+to Live when the Staging release goes live. A user's channel settings apply to both lists.
 
 ## Choosing yours
 

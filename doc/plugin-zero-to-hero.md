@@ -258,6 +258,8 @@ and [plugin-sources.md](plugin-sources.md).
 When you are confident, change `channel` to `stable`, bump the version, and tag again. Until then,
 `testing` is the honest answer and it costs you nothing. See [channels.md](channels.md).
 
+Live or Staging is a separate choice: see [publishing-a-plugin.md](publishing-a-plugin.md).
+
 ## Where to go next
 
 You have built the simplest kind. The others differ only in what fills `files/`:

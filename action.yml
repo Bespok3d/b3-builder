@@ -83,7 +83,7 @@ inputs:
     required: false
     default: 'true'
   release-kind:
-    description: draft, prerelease or live; non-live versions must end in -pre
+    description: draft, prerelease (Staging) or live; non-live versions must end in -pre
     default: ''
   release-tag:
     description: Exact prospective tag bound into nonpublishing preparation evidence

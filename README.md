@@ -427,9 +427,9 @@ afternoon, you can [buy me a coffee](https://buymeacoffee.com/unlucio).
 ## Verified unit releases
 
 The Action accepts `release-kind: draft|prerelease|live` (Live by default) and an explicit
-space-separated `selected-ids`. Draft/prerelease versions end in `-pre`, or `-pre.N` when they carry a build number
-(`1.2.3-pre.4`); Live versions do not, and promotion turns either into the plain `1.2.3`.
-The manifest `channel` remains independent. The CLI exposes `--release-kind` and repeatable
+space-separated `selected-ids`. Draft and prerelease (Staging) versions end in `-pre`, or `-pre.N` when they carry a build number
+(`1.2.3-pre.4`); Live versions do not (a plain version is a Live release), and promotion turns either into the plain `1.2.3`.
+Both lists carry every channel; the manifest `channel` never decides the list. The CLI exposes `--release-kind` and repeatable
 `--select`. Repository builds keep dependency context, while publication and registration use
 only the selected units. Atoms are named `<unit>.<release-kind>.atom.json`.
 
@@ -448,7 +448,7 @@ Published atom outputs for registration are restricted to `out/registration/`.
 For a co-repository Live sub-list, the previous signed Live list is merged with selected finalized
 entries, preserving unrelated entries and their resolved dependencies. Its baseline is frozen in
 the verified evidence. `allow-empty-baseline: 'true'` is only for a first publication with no Live
-release. Candidate atoms register directly into the candidate tier; the Live sub-list stays intact.
+release. Staging atoms register directly into the Staging list; the Live sub-list stays intact.
 The caller serializes publication per repository. Package/doc bytes are verified before upload;
 host-generated asset URLs are finalized in catalog metadata afterwards, before that metadata is
 signed and published.

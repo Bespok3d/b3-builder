@@ -43,7 +43,7 @@ printer for every other plugin.
 | [signing-a-plugin.md](signing-a-plugin.md) | From no key to a correctly signed release |
 | [github-actions.md](github-actions.md) | The Action that builds, signs, releases and indexes for you |
 | [plugin-sources.md](plugin-sources.md) | Where the app gets plugins from, and how yours gets there |
-| [channels.md](channels.md) | `stable`, `testing`, `experiment`: which one to publish under |
+| [channels.md](channels.md) | `lts`, `stable`, `rc`, `testing`, `experiment`: which one to publish under, and how Live and Staging relate |
 
 ## Elsewhere in the repo
 
