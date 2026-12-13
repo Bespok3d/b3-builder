@@ -12,6 +12,13 @@ The manifest guide now explains `runas` on a service: the kinds of user a servic
 instead of root, where such a service can write, and the Bespok3d version the printer needs for
 it.
 
+### An adapter's step names live in one place
+
+The app shows each step's name from the step list in the adapter description (`adapter.steps`), so
+the separate `step_labels` list is gone from the format and from the guide. An older adapter that
+still carries `step_labels` builds as before; the list is left out of its entry, since nothing read
+it.
+
 ### The build refuses an adapter the app would refuse
 
 The build now checks an adapter with the same rules the app uses when it loads one: the client
@@ -29,6 +36,12 @@ description, so an adapter started from a copy of it builds and loads.
 The adapter guide's example and its `discovery` line now use the rules the app reads: text to find
 in a device's vendor, model, host or service. The app refuses an adapter whose rules use any other
 field, so an adapter copied from the old `mdns` example must change its rules before it ships.
+
+The guide also explains how the app now compares words: case and accents the way they read on
+screen, a word ending where one script meets another, a revision kept with its model, and the
+`.local` ending of a host left out. The build now refuses a `discovery` list with more than 64
+rules, a word longer than 64 characters, a host word that is only `.local`, or a service word naming
+only `_tcp`, `_udp` or `local`, so an adapter that built before can stop at one of these.
 
 ### Plugins from a published list ask for their settings
 

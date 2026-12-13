@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ADAPTER_SDK_VERSION, checkAdapterManifest } from '@bespok3d/contract/adapter-sdk'
@@ -31,6 +31,15 @@ function adapterDir(manifest: JsonObject, repoDir?: string): string {
 
 function outputDir(): string {
   return mkdtempSync(join(tmpdir(), 'b3-adapter-out-'))
+}
+
+async function publishedList(manifest: JsonObject): Promise<JsonObject> {
+  const repoDir = mkdtempSync(join(tmpdir(), 'b3-adapter-repo-'))
+  adapterDir(manifest, repoDir)
+  const destination = outputDir()
+
+  await runPipeline({ unit: 'repo', sourceDir: repoDir, outputDir: destination, identity: { atomRepo: 'demo/demo-adapters', ...LIST_IDENTITY } })
+  return JSON.parse(readFileSync(join(destination, 'index.json'), 'utf8')) as JsonObject
 }
 
 describe('an adapter packs like a plugin', () => {
@@ -87,6 +96,30 @@ describe('the build refuses what the app would refuse', () => {
     expect(() => packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT)).toThrow(/unreadable discovery list/)
   })
 
+  function demoModelRules(ruleCount: number): JsonObject[] {
+    return Array.from({ length: ruleCount }, (_emptySlot, ruleNumber) => ({ model: `demo ${ruleNumber}` }))
+  }
+
+  it.each([
+    ['more than 64 rules', demoModelRules(65)],
+    ['a word longer than 64 characters', [{ model: 'd'.repeat(65) }]],
+    ['a host word that is only .local', [{ host: '.local' }]],
+    ['a service word naming only _tcp', [{ service: '_tcp' }]],
+    ['a service word naming only local', [{ service: 'local' }]],
+  ])('refuses a discovery list with %s', (_limit, discovery) => {
+    const manifest = adapterManifest({ discovery })
+    expect(() => packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT)).toThrow(/unreadable discovery list/)
+  })
+
+  it.each([
+    ['exactly 64 rules', demoModelRules(64)],
+    ['a word of exactly 64 characters', [{ model: 'd'.repeat(64) }]],
+    ['a service that names its printer service', [{ service: '_moonraker._tcp' }]],
+  ])('builds a discovery list with %s', (_limit, discovery) => {
+    const manifest = adapterManifest({ discovery })
+    expect(packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT).path).toBeTruthy()
+  })
+
   it('leaves the description of an adapter for a newer SDK to the app it targets', () => {
     const { adapter: _describedPrinter, ...manifest } = adapterManifest({ sdk_version: ADAPTER_SDK_VERSION + 1 })
     expect(() => packPlugin(manifest, adapterDir(manifest), outputDir(), STUB_FINGERPRINT)).not.toThrow()
@@ -125,14 +158,8 @@ describe('a list routes adapters into their own section', () => {
     expect(Object.keys(list)).toEqual(['schema_version', 'name', 'publisher', 'updated', 'assembled_at', 'plugins', 'adapters', 'lists'])
   })
 
-  it('carries the picker, discovery, step labels and SDK version on the published entry', async () => {
-    const repoDir = mkdtempSync(join(tmpdir(), 'b3-adapter-repo-'))
-    mkdirSync(repoDir, { recursive: true })
-    adapterDir(adapterManifest(), repoDir)
-    const destination = outputDir()
-
-    await runPipeline({ unit: 'repo', sourceDir: repoDir, outputDir: destination, identity: { atomRepo: 'demo/demo-adapters', ...LIST_IDENTITY } })
-    const published = JSON.parse(readFileSync(join(destination, 'index.json'), 'utf8')) as JsonObject
+  it('carries the picker, discovery and SDK version on the published entry', async () => {
+    const published = await publishedList(adapterManifest())
     const [entry] = published.adapters as JsonObject[]
 
     expect(published.plugins).toEqual([])
@@ -143,8 +170,15 @@ describe('a list routes adapters into their own section', () => {
       download_url: 'demo-printer-0.1.0.b3',
       picker: { label: 'Demo Printer', maker: 'Demo' },
       discovery: [{ model: 'demo printer' }],
-      step_labels: { prepare: 'Preparing the printer' },
     })
     expect(Object.keys(entry ?? {})).not.toContain('kind')
+  }, 30_000)
+
+  it('still builds an older adapter that carries step_labels, and leaves that copy out of its entry', async () => {
+    const published = await publishedList(adapterManifest({ step_labels: { prepare: 'Preparing the printer' } }))
+    const [entry] = published.adapters as JsonObject[]
+
+    expect(entry?.name).toBe('demo-printer')
+    expect(Object.keys(entry ?? {})).not.toContain('step_labels')
   }, 30_000)
 })
