@@ -10,7 +10,7 @@ import type { ConsumerFixture } from './consumer-rehearsal-fixtures.js'
 import { consumerReleaseWorkflow } from './consumer-source.js'
 
 export interface WorkflowStep { id?: string; name?: string; uses?: string; if?: string; with?: Record<string, unknown>; run?: string; env?: Record<string, string> }
-export interface EventValues { inputs: Record<string, unknown>; github: Record<string, unknown>; steps: Record<string, { outputs: Record<string, unknown> }> }
+export interface EventValues { inputs: Record<string, unknown>; github: Record<string, unknown>; steps: Record<string, { outputs: Record<string, unknown> }>; env?: Record<string, string> }
 export function releaseSteps(repo: string): WorkflowStep[] {
   const document = parseDocument(consumerReleaseWorkflow(repo))
   if (document.errors.length) throw new Error(String(document.errors))
@@ -56,11 +56,18 @@ function pluginCheckout(repo: string): ConsumerFixture {
   }
   return { root, name: 'selected', manifest: 'selected/manifest.json', payload: {} }
 }
+// The adapters workflow's tag check writes RELEASE_ADAPTER, the tag without its -v<version> tail, into
+// the job environment, and the release step reads its inputs from it.
+function releaseJobEnvironment(values: EventValues): Record<string, string> {
+  const releaseTag = String(values.inputs['prospective-tag'] || values.github.ref_name)
+  return { RELEASE_ADAPTER: releaseTag.replace(/-v[0-9].*$/, '') }
+}
 export function eventEnvironment(repo: string, fixture: ReturnType<typeof consumerCheckout>, values: EventValues, ghPath?: string): NodeJS.ProcessEnv {
   const action = releaseSteps(repo).find((entry) => entry.id === 'release')!
   const push = values.github.event_name === 'push'
   const inputs = values.inputs
-  const configured = { B3D_BUILDER_COMMIT: action.uses!.split('@')[1]!, B3D_REGISTER_COMMIT: String(action.with?.['register-commit']), B3D_MANIFEST_PATH: String(action.with?.['manifest-path'] ?? ''), B3D_TAG_PREFIX: String(action.with?.['tag-prefix'] ?? 'plugin-{unit}'), B3D_PROSPECTIVE_TAG: String(inputs['prospective-tag'] ?? ''), B3D_SELECTED_IDS: String(inputs['selected-ids'] ?? ''), B3D_EXPECTED_SOURCE: String(inputs['expected-source-sha'] ?? ''), B3D_RELEASE_KIND: String(inputs['release-kind'] ?? ''), B3D_PUBLISH: String(push || inputs.publish === true), B3D_PREPARED_RECEIPT: String(inputs['prepared-receipt'] ?? '') }
+  const jobValues = { ...values, env: releaseJobEnvironment(values) }
+  const configured = { B3D_BUILDER_COMMIT: action.uses!.split('@')[1]!, B3D_REGISTER_COMMIT: String(action.with?.['register-commit']), B3D_MANIFEST_PATH: String(expression(action.with?.['manifest-path'] ?? '', jobValues)), B3D_TAG_PREFIX: String(expression(action.with?.['tag-prefix'] ?? 'plugin-{unit}', jobValues)), B3D_PROSPECTIVE_TAG: String(inputs['prospective-tag'] ?? ''), B3D_SELECTED_IDS: String(inputs['selected-ids'] ?? ''), B3D_EXPECTED_SOURCE: String(inputs['expected-source-sha'] ?? ''), B3D_RELEASE_KIND: String(inputs['release-kind'] ?? ''), B3D_PUBLISH: String(push || inputs.publish === true), B3D_PREPARED_RECEIPT: String(inputs['prepared-receipt'] ?? '') }
   return { ...process.env, ...configured, PATH: ghPath ? `${ghPath}:${process.env.PATH}` : process.env.PATH, GITHUB_EVENT_NAME: String(values.github.event_name), GITHUB_REF_TYPE: String(values.github.ref_type), GITHUB_REF_NAME: String(values.github.ref_name), GITHUB_REPOSITORY: String(values.github.repository), GITHUB_SHA: fixture.commit, GITHUB_RUN_ID: '101', GITHUB_RUN_ATTEMPT: '1', GITHUB_OUTPUT: join(fixture.root, 'github-output') }
 }
 
