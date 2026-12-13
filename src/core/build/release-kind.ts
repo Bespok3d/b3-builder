@@ -17,7 +17,7 @@ export function isCandidateVersion(version: string): boolean {
 
 export function liveVersionOf(candidate: string): string {
   const live = candidate.replace(CANDIDATE_SUFFIX, '')
-  if (live === candidate || !live) throw new Error(`candidate version must end in -pre or -pre.N: ${candidate}`)
+  if (live === candidate || !live) throw new Error(`Staging version must end in -pre or -pre.N: ${candidate}`)
   return live
 }
 
