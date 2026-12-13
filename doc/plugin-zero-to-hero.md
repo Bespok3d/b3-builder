@@ -221,8 +221,8 @@ gpg --armor --export-secret-keys <your-key-id> > signing-key.asc
 
 The builder currently needs an unprotected private key; a passphrase-protected export fails signing.
 Paste the whole file into a repository secret named `REGISTRY_SIGNING_KEY`, then `rm signing-key.asc`.
-If you create the key in the desktop development build, use Publish key and check its public file
-and fingerprint on GitHub before claiming publication. See [publishing-a-plugin.md](publishing-a-plugin.md).
+Then publish the public half under your GitHub account, so the app can check your signature. See
+[publishing-a-plugin.md](publishing-a-plugin.md) for the two places it can go.
 
 This is what turns "some package claiming to be yours" into "provably the package you built".
 Step by step, including what to do when a key expires: [signing-a-plugin.md](signing-a-plugin.md).
@@ -248,10 +248,12 @@ A forty-character fingerprint means signed. `PLACEHOLDER` means the key did not 
 ## 10. Let people find it
 
 Anyone can install it by dropping the `.b3` from your release onto the app. To submit this root
-plugin to the Bespok3d index, send its finalized atom through the separate contributor-fork PR
-Action. The released app does not yet discover arbitrary publisher keys. See
-[publishing-a-plugin.md](publishing-a-plugin.md) and
-[plugin-sources.md](plugin-sources.md).
+plugin to the Bespok3d index, replace the workflow from section 7 with the full release workflow in
+the publishing guide: each release then opens a pull request from your fork, and a maintainer merges
+it. See
+[publishing-a-plugin.md](publishing-a-plugin.md), the main-index
+[contributing guide](https://github.com/Bespok3d/main-index/blob/main/CONTRIBUTING.md#submit-a-plugin)
+and [plugin-sources.md](plugin-sources.md).
 
 When you are confident, change `channel` to `stable`, bump the version, and tag again. Until then,
 `testing` is the honest answer and it costs you nothing. See [channels.md](channels.md).

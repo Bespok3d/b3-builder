@@ -3,10 +3,8 @@
 From nothing to a correctly signed plugin. The complete Bespok3d submission paths are in
 [publishing-a-plugin.md](publishing-a-plugin.md).
 
-The development build offers Publish key at
-`<publisher>/bespok3d-publisher/keys/<fingerprint>/key.asc`. Its app path has passed a packaged-app
-test against a simulated GitHub host; check the real public file and fingerprint before claiming
-publication. A locally generated GPG key can also sign packages.
+A key generated with GPG, as below, signs packages. The app's development build can also make one
+and publish it for you with Publish key.
 
 If you want to know what a signature actually proves before you make one, read
 [signatures.md](signatures.md) first.
@@ -146,13 +144,19 @@ Expect `Good signature from "Jane Example <jane@example.com>"`. A warning that t
 certified by a trusted signature is normal and expected; it means your local GPG has no web of trust
 opinion about the key, not that the signature is bad.
 
-## 8. Publish your public key when the key path is available
+## 8. Publish your public key
 
 A fingerprint alone is not the public key needed to verify a signature. Keep the private key local or
-in the repository signing secret. The agreed Bespok3d publisher-key location is
-`<publisher>/bespok3d-publisher/keys/<fingerprint>/key.asc`; check the public file's fingerprint
-after publishing it through a proven development build. You may also display the fingerprint in your
-plugin README. The released desktop app does not yet discover arbitrary publisher keys.
+in the repository signing secret. The app looks for your public key under the GitHub account that
+released the plugin, in one of two places:
+
+- a public repository named `bespok3d-publisher` in your account, holding it at
+  `keys/<fingerprint in lowercase>/key.asc`;
+- or the key bucket in `Bespok3d/main-index`, as `keys/<your account in lowercase>-publisher.pub.asc`.
+  Your first submission pull request adds it there; see [publishing-a-plugin.md](publishing-a-plugin.md).
+
+Export it with `gpg --armor --export <fingerprint>`. You may also display the fingerprint in your
+plugin README.
 
 ## Rotating or losing a key
 

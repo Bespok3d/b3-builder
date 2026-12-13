@@ -6,6 +6,13 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ## 0.1.4
 
+### The publishing guide shows how to submit a plugin to the Bespok3d index
+
+The publishing guide now has the full release workflow that opens a pull request to the Bespok3d
+index from your own fork. It explains the token you need, the two places your public key can go,
+and that you choose: a normal release goes to Live, a `-pre` release goes to Staging first. The
+guides no longer say the app cannot check keys from other publishers.
+
 ### The manifest guide covers who a service runs as
 
 The manifest guide now explains `runas` on a service: the kinds of user a service can ask for
