@@ -6,6 +6,11 @@ What changed in the builder, for a publisher using the CLI or the GitHub Action.
 
 ## 0.2.0
 
+### The index token stays out of clone addresses
+
+The Action now hands its index token to git as a hidden sign-in header, never inside the address it
+clones. Before, the token was written into the clone's settings and could show in an error line.
+
 ### The plugin list says who a plugin's services run as
 
 Each plugin in the list now says whether root runs anything from it (a root service, a kernel
